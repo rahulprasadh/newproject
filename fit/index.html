@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Transformation Tracker</title>
+<meta name="theme-color" content="#17191c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Transform">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's logbook: direct, numbers first, no fluff
+   IDEA: the day is a barbell; every habit done loads a plate
+   PICTURE: the loaded bar on Today, the weight line toward the goal on Progress
+   COLOUR+TYPE: gym-floor charcoal band, white ground, Olympic plate colours (red, blue, yellow, green) code sessions and meals; Barlow Condensed + Inter
+   LAYOUT: one-column app up to 760px, sticky date header, tab bar at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--card:light-dark(#f3f3f1,#1a1c20);--line:light-dark(#e0e0dc,#2c2f35);--ink:light-dark(#16181b,#ecebe7);--mute:light-dark(#5b5f66,#9da1a9);--band:#17191c;--acc:#ff4a1c;--r:#e23b2e;--b:#2b62d9;--y:#e6a800;--g:#1f9d55;--gr:light-dark(#c6c7c3,#3b3e45);--ok:light-dark(#1f9d55,#3ccf7e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:30px;margin:28px 0 10px}h3{font-size:22px;margin:0 0 6px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}.mute{color:var(--mute)}.small{font-size:13px}
+button,input,textarea,select{font:inherit;color:inherit}input,textarea{font-size:16px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#f4f2ee;padding-top:env(safe-area-inset-top)}
+html{background:#17191c}body{overscroll-behavior-y:none}
+.top .wrap{display:flex;align-items:center;gap:6px 10px;padding-block:10px;flex-wrap:wrap}
+.sub span{white-space:nowrap}
+.top h1{font-size:24px;flex:1 1 auto}
+.dnav{display:flex;align-items:center;gap:4px}
+.dnav button{background:#2a2d32;border:0;border-radius:10px;min-width:44px;height:44px;color:#fff;font-size:18px;cursor:pointer}
+.dnav .lbl{font-weight:600;font-size:15px;padding:0 6px;white-space:nowrap}
+.dnav .today{font-size:13px;padding:0 10px}
+.sub{font-size:13px;color:#b9bbbf;width:100%;display:flex;gap:12px;flex-wrap:wrap}
+.sub b{color:#fff;font-weight:600}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--band);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+.tabs a{flex:1;max-width:150px;text-align:center;color:#a9acb1;text-decoration:none;font:600 13px Inter,sans-serif;padding:10px 0 12px;border-top:3px solid transparent}
+.tabs a i{display:block;font-style:normal;font:700 20px "Barlow Condensed",sans-serif;color:#fff}
+.tabs a.on{color:#fff;border-top-color:var(--acc)}
+.banner{background:var(--acc);color:#fff;font-size:13px;padding:8px 16px;text-align:center}
+</style>
+<header class="top">
+  <div class="wrap">
+    <h1>My Transformation</h1>
+    <div class="dnav"><button data-a="prev" aria-label="Previous day">‹</button><span class="lbl" id="dlbl"></span><button data-a="next" aria-label="Next day">›</button><button class="today" data-a="today" id="tbtn">Today</button></div>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div class="banner" id="banner" hidden></div>
+</header>
+
+<style>
+main{padding-top:18px;padding-bottom:30px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.hero .big{font-size:46px}.hero .big small{font-size:22px;color:var(--mute)}
+#bar{width:100%;height:auto;display:block;margin:6px 0 2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.done{background:var(--ok)}
+button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ck{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ck:last-child{border:0}
+.dot{width:22px;height:22px;border-radius:6px;border:2px dashed var(--gr)}
+.ck.done .dot{border:0;background:var(--c)}
+.ck .l{font-weight:600}.ck .s{font-size:13px;color:var(--mute)}
+.ck.done .l::after{content:" ✓";color:var(--ok)}
+.num{width:92px;height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;text-align:right}
+.step{display:flex;align-items:center;gap:6px}.step button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}
+.step b{min-width:52px;text-align:center}
+.tog{min-width:84px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week button{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px 0;cursor:pointer;display:grid;gap:4px;justify-items:center;min-height:72px}
+.week button.sel{border-color:var(--ink)}
+.week .m{width:10px;height:34px;background:var(--line);border-radius:5px;position:relative;overflow:hidden}
+.week .m span{position:absolute;bottom:0;left:0;right:0;background:var(--acc)}
+.week small{font-size:12px;color:var(--mute)}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sched li b{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap}
+.sched li.now{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 16%,transparent),transparent);border-radius:8px}
+textarea{width:100%;min-height:80px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:10px}
+</style>
+<main class="wrap" id="main"></main>
+
+<style>
+.sess{border-left:8px solid var(--c);padding-left:12px;margin:14px 0 4px}
+.ex{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+.ex .hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.ex .t{font-weight:700}.ex .tg{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap}
+.ex .tip{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.ex .last{font-size:13px}.hint{display:inline-block;font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px;margin-top:4px}
+.ss{font-size:12px;font-weight:700;color:var(--acc);text-transform:none}
+.sets{display:grid;gap:6px;margin-top:8px}
+.set{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.set input{width:100%;height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;text-align:center}
+.set .k{font-size:13px;color:var(--mute);font-weight:600}
+.meal{border-radius:16px;background:var(--card);padding:14px;margin:12px 0;border-top:8px solid var(--c)}
+.meal .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.meal .tm{font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+.meal td{font-size:14px}.meal td .h{display:block;font-size:12px;color:var(--mute)}
+.meal tfoot td{font-weight:700;border:0}
+.prep{font-size:13px;color:var(--mute);margin:8px 0}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 10px}
+.meter span{display:block;height:100%;background:var(--c,var(--acc))}
+.mrow{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--card);border-radius:14px;padding:12px}
+.kpi .v{font:700 34px "Barlow Condensed",sans-serif;line-height:1.05}.kpi .c{font-size:13px;color:var(--mute)}
+.adv{border-left:6px solid var(--c,var(--acc));background:var(--card);border-radius:10px;padding:12px;margin:12px 0}
+.bars .row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.bars .tr{display:flex;flex-direction:column;gap:3px}
+.bars .tr span{height:14px;border-radius:4px;color:#fff;font-size:11px;font-weight:700;padding-left:6px;line-height:14px;white-space:nowrap}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.form label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.form input{height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;width:100%}
+details{background:var(--card);border-radius:14px;padding:12px 14px;margin:12px 0}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+ol,ul{padding-left:20px}li{margin:4px 0}
+@media(max-width:600px){h2{font-size:26px}.hero .big{font-size:40px}th,td{padding:7px 4px}.meal td{font-size:13px}}
+</style>
+
+<nav class="tabs" id="tabs">
+  <a href="#today" data-v="today"><i>Today</i>checklist</a>
+  <a href="#train" data-v="train"><i>Train</i>log sets</a>
+  <a href="#eat" data-v="eat"><i>Eat</i>meal plan</a>
+  <a href="#progress" data-v="progress"><i>Progress</i>charts</a>
+  <a href="#plan" data-v="plan"><i>Plan</i>rules</a>
+</nav>
+
+<script>
+{
+/* ---------- plan data ---------- */
+const START='2026-12-07', MALA_END='2027-01-06';
+const TARGETS=[['2027-01-06',79.5,'6 Jan'],['2027-03-31',75.5,'31 Mar'],['2027-06-30',72,'30 Jun'],['2027-12-31',67,'Dec 2027']];
+const MILES=[['6 Jan 2027','79–80 kg','~30%','Waist down 3–4 cm, face leaner'],['31 Mar 2027','75–76 kg','~28%','Clear change in photos'],['30 Jun 2027','71–73 kg','~24–25%','Shoulders and arms show, belly much flatter'],['Late 2027','66–68 kg','~17–19%','Athletic look; device target 66.6 kg']];
+const F={moong:{n:'Moong dal, dry',k:348,p:24},besan:{n:'Besan',k:387,p:22},soya:{n:'Soya chunks, dry',k:345,p:52},paneer:{n:'Paneer',k:265,p:18.3},tofu:{n:'Tofu, firm',k:130,p:14},curd:{n:'Curd (toned milk)',k:62,p:3.5},hung:{n:'Hung curd / Greek yogurt',k:100,p:9},milk:{n:'Toned milk',k:59,p:3.1,u:'ml'},whey:{n:'Whey protein',k:400,p:80},rice:{n:'Rice, raw',k:345,p:6.8},atta:{n:'Wheat atta',k:340,p:12},ragi:{n:'Ragi flour',k:328,p:7.3},toor:{n:'Toor dal, dry',k:343,p:22},chana:{n:'Chana (kabuli or kala), dry',k:364,p:19},rajma:{n:'Rajma, dry',k:333,p:22},rchana:{n:'Roasted chana',k:369,p:20},oats:{n:'Rolled oats',k:389,p:13},oil:{n:'Oil or ghee',k:900,p:0},veg:{n:'Vegetables',k:40,p:2},fruit:{n:'Fruit',k:55,p:1},banana:{n:'Banana, medium',k:105,p:1.3,per:1,u:'pc'},bmilk:{n:'Buttermilk',k:55,p:3,per:1,u:'glass'},egg:{n:'Egg, whole',k:72,p:6.3,per:1,u:'pc'},ewhite:{n:'Egg white',k:17,p:3.6,per:1,u:'pc'},chicken:{n:'Chicken breast, raw',k:120,p:22.5},fish:{n:'Fish (seer/rohu), raw',k:105,p:19}};
+const M=[
+{id:'m1',t:'10:15 am',n:'Post-workout breakfast',c:'var(--r)',o:{
+ A:{n:'Moong pesarattu + whey',i:[['moong',60,'⅓ cup dry'],['veg',50,'tomato-ginger chutney'],['oil',5,'1 tsp for all 3 dosas'],['whey',30,'1 scoop in 300 ml water']],h:'Soak moong 6–8 h the night before. Grind with ginger, 1 green chilli and salt. Makes 3 thin pesarattu.'},
+ B:{n:'Besan-paneer chilla + whey',i:[['besan',40,'4 level tbsp'],['paneer',30,'grated, a small handful'],['veg',50,'tomato, capsicum, coriander'],['oil',5,'1 tsp'],['whey',30,'1 scoop in water']],h:'Whisk besan with water, salt, ajwain. Spread thin, top with paneer and vegetables. Makes 2 chillas.'},
+ C:{n:'Protein oats bowl',i:[['oats',30,'⅓ cup'],['milk',200,'1 cup'],['whey',30,'1 scoop, stirred in after cooking'],['fruit',100,'1 small apple or 1 cup papaya']],h:'Cook oats in milk 3 minutes, cool 1 minute, then stir in whey so it does not clump.'},
+ D:{nv:1,n:'Egg omelette + phulka',i:[['egg',2,'2 whole eggs'],['ewhite',3,'3 whites'],['veg',50,'onion, tomato, chilli'],['oil',5,'1 tsp'],['atta',25,'1 phulka'],['hung',100,'½ cup']],h:'From 7 Jan. Beat eggs with vegetables; cook on 1 tsp oil.'}}},
+{id:'m2',t:'12:45 pm',n:'Lunch at home',c:'var(--b)',o:{
+ A:{n:'Rice, sambar, paneer sabzi, curd',i:[['rice',50,'raw ≈ 1 cup cooked'],['toor',30,'in sambar, 1 bowl'],['paneer',75,'about 10 cubes'],['veg',200,'sabzi + cucumber salad'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'Cook the paneer sabzi dry (bhurji or capsicum stir-fry) to keep the oil at 1 tsp.'},
+ B:{n:'Phulka, rajma, tofu stir-fry, curd',i:[['atta',50,'2 phulka, no ghee'],['rajma',40,'dry ≈ 1 cup cooked'],['tofu',100,'half a 200 g pack'],['veg',200,'capsicum, beans, salad'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'Soak rajma overnight and pressure-cook 4–5 whistles. Cook a 3-day batch.'},
+ C:{n:'Rice, soya curry, sambar, poriyal',i:[['rice',50,'raw ≈ 1 cup cooked'],['soya',30,'dry, ½ cup'],['toor',30,'in sambar, 1 bowl'],['veg',200,'beans or cabbage poriyal'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'Boil soya chunks 5 min, squeeze out water, then add to a tomato gravy.'},
+ D:{nv:1,n:'Rice, chicken curry, curd',i:[['rice',50,'raw ≈ 1 cup cooked'],['chicken',150,'boneless, raw weight'],['veg',200,'sabzi + salad'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'From 7 Jan. Weigh chicken raw; it loses about 25% when cooked.'}}},
+{id:'m3',t:'4:30 pm',n:'Office snack',c:'var(--y)',o:{
+ A:{n:'Soya chunk chaat + buttermilk',i:[['soya',40,'dry ⅔ cup, boiled and squeezed'],['veg',100,'cucumber, tomato, lemon'],['bmilk',1,'1 glass, 300 ml']],h:'Make the chaat at home; carry buttermilk in a bottle.'},
+ B:{n:'Whey shake + roasted chana',i:[['whey',30,'1 scoop in water'],['rchana',30,'3 level tbsp']],h:'The quickest option for busy office days.'},
+ C:{n:'Sprouts chaat + hung curd',i:[['moong',30,'dry, sprouted ≈ ¾ cup'],['veg',50,'tomato, cucumber, lemon'],['hung',150,'¾ cup']],h:'Hung curd: tie 300 g curd in a cloth for 4 h in the fridge to get about 150 g.'}}},
+{id:'m4',t:'8:00 pm',n:'Dinner (packed)',c:'var(--g)',o:{
+ A:{n:'Phulka, chana curry, tofu bhurji',i:[['atta',50,'2 phulka'],['chana',40,'dry ≈ 1 cup cooked'],['tofu',100,'half a pack'],['veg',150,'in curry + salad'],['oil',5,'1 tsp']],h:'Batch-cook chana for 3 days; bhurji takes 8 minutes.'},
+ B:{n:'Ragi mudde, soppu saaru with soya',i:[['ragi',50,'1 medium ball'],['toor',40,'in saaru'],['soya',25,'dry, added to saaru'],['veg',150,'greens (soppu)'],['oil',5,'1 tsp']],h:'Classic Karnataka dinner; soya chunks lift the protein.'},
+ C:{n:'Moong dal khichdi + hung curd',i:[['rice',40,'raw'],['moong',50,'split yellow, dry'],['veg',150,'carrot, beans, peas'],['oil',5,'1 tsp ghee'],['hung',150,'¾ cup']],h:'1 part rice to 1.25 parts dal, 3 whistles. Easy to pack warm.'},
+ D:{nv:1,n:'Phulka + fish curry',i:[['atta',50,'2 phulka'],['fish',150,'raw weight'],['veg',150,'sabzi'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'From 7 Jan. Chicken works too at the same weight.'}}}];
+const LATE={n:'Late night, only if hungry',i:[['milk',200,'1 glass, no sugar']]};
+const ADDON={k:209,p:3.3};
+const S={
+UA:{n:'Upper A',d:'Chest, back, shoulders, arms · heavy',c:'var(--r)',ex:[
+ {id:'bench',n:'Bench press',s:4,r:[5,6],rest:'2–3 min',up:2.5,tip:'Feet planted, shoulder blades pinched, bar to lower chest.'},
+ {id:'uhrow',n:'Underhand bent-over row',s:4,r:[6,8],rest:'2 min',up:2.5,tip:'Hinge to about 45°, pull to the belly button, no jerking.'},
+ {id:'incdb',n:'Incline DB press',s:3,r:[8,10],rest:'90 s',up:2,tip:'Bench at 30°. Log the weight of one dumbbell.'},
+ {id:'latpd',n:'Lat pulldown',s:3,r:[8,10],rest:'90 s',up:2.5,tip:'Pull to upper chest, elbows down and back.'},
+ {id:'latr',n:'DB lateral raise',s:3,r:[12,15],rest:'60 s',up:1,tip:'Lead with the elbows, stop at shoulder height.'},
+ {id:'ccurl',n:'Cable curl',s:3,r:[10,12],rest:'0 s',up:2.5,ss:1,tip:'Superset: go straight to rope pushdown.'},
+ {id:'rpush',n:'Rope pushdown',s:3,r:[10,12],rest:'60 s',up:2.5,tip:'Elbows pinned, split the rope at the bottom.'}]},
+LA:{n:'Lower A',d:'Squat focus · heavy',c:'var(--b)',ex:[
+ {id:'squat',n:'Barbell squat',s:4,r:[5,6],rest:'2–3 min',up:5,tip:'Brace hard, hips just below knees, knees track over toes.'},
+ {id:'rdl',n:'Romanian deadlift',s:3,r:[8,8],rest:'2 min',up:5,tip:'Soft knees, push hips back, bar close to the legs.'},
+ {id:'lpress',n:'Leg press',s:3,r:[10,12],rest:'90 s',up:10,tip:'Full depth without the lower back lifting off the pad.'},
+ {id:'lcurl',n:'Leg curl',s:3,r:[10,12],rest:'60 s',up:2.5,tip:'Slow on the way down, 2 seconds.'},
+ {id:'scalf',n:'Standing calf raise',s:3,r:[12,15],rest:'60 s',up:5,tip:'Pause 1 second at the top and at the stretch.'},
+ {id:'hlr',n:'Hanging leg raise',s:3,r:[10,12],rest:'60 s',up:0,tip:'No swinging. Bent knees are fine at first.'}]},
+UB:{n:'Upper B',d:'Shoulders, back, chest, arms',c:'var(--y)',ex:[
+ {id:'mil',n:'Military press',s:4,r:[6,8],rest:'2 min',up:2.5,tip:'Squeeze glutes, press straight up, head through at the top.'},
+ {id:'pull',n:'Pull-ups',s:4,r:[5,8],rest:'2 min',up:0,tip:'Use a band or the assisted machine until you get 5 clean reps. Log 0 kg for bodyweight.'},
+ {id:'flatdb',n:'Flat DB press',s:3,r:[8,10],rest:'90 s',up:2,tip:'Log the weight of one dumbbell.'},
+ {id:'srow',n:'Seated cable row',s:3,r:[10,12],rest:'90 s',up:2.5,tip:'Chest up, pull to the stomach, squeeze shoulder blades.'},
+ {id:'rdelt',n:'Bent-over DB raise',s:3,r:[15,15],rest:'60 s',up:1,tip:'Light weight, thumbs slightly down, feel the rear shoulder.'},
+ {id:'hammer',n:'Hammer curl',s:3,r:[10,12],rest:'0 s',up:1,ss:1,tip:'Superset: go straight to overhead extension.'},
+ {id:'ohext',n:'Overhead DB extension',s:3,r:[10,12],rest:'60 s',up:2,tip:'Elbows point forward, full stretch behind the head.'}]},
+LB:{n:'Lower B',d:'Deadlift focus + abs',c:'var(--g)',ex:[
+ {id:'dead',n:'Deadlift',s:3,r:[5,5],rest:'3 min',up:5,tip:'Bar over mid-foot, flat back, push the floor away.'},
+ {id:'split',n:'DB split squat',s:3,r:[8,8],rest:'90 s',up:2,tip:'Reps per leg. Log the weight of one dumbbell.'},
+ {id:'lext',n:'Leg extension',s:3,r:[12,15],rest:'60 s',up:2.5,tip:'Pause 1 second at the top.'},
+ {id:'lcurl2',n:'Leg curl',s:3,r:[12,12],rest:'60 s',up:2.5,tip:'Slow on the way down.'},
+ {id:'ccalf',n:'Seated calf raise',s:3,r:[15,15],rest:'60 s',up:5,tip:'Full stretch at the bottom.'},
+ {id:'wcr',n:'Weighted crunch',s:3,r:[12,12],rest:'0 s',up:2.5,ss:1,tip:'Superset: go straight to oblique crunch.'},
+ {id:'obl',n:'Oblique crunch',s:3,r:[12,12],rest:'60 s',up:0,tip:'12 per side.'}]},
+PS:{n:'Saturday pump',d:'Optional · only after all 4 weekday sessions',c:'var(--mute)',ex:[
+ {id:'pcurl',n:'Cable preacher curl',s:3,r:[15,20],rest:'0 s',up:2.5,ss:1,tip:'Superset with incline rope extension.'},
+ {id:'irext',n:'Incline rope extension',s:3,r:[15,20],rest:'60 s',up:2.5,tip:''},
+ {id:'hcurl2',n:'Hammer curl',s:3,r:[12,15],rest:'0 s',up:1,ss:1,tip:'Superset with bench dips.'},
+ {id:'bdips',n:'Bench dips',s:3,r:[12,15],rest:'60 s',up:0,tip:''},
+ {id:'hlr2',n:'Hanging leg raise',s:3,r:[10,12],rest:'60 s',up:0,tip:''},
+ {id:'plank',n:'Plank (log seconds as reps)',s:3,r:[40,60],rest:'45 s',up:0,tip:''}]}};
+const ORDER=['UA','LA','UB','LB'];
+const WEEK=['BAD','UA','LA','WALK','UB','LB','PS'];
+const SCHED=[[465,'7:45 am','Wake, 500 ml water, bath and prayer'],[510,'8:30 am','Black coffee or tea, no sugar · banana if hungry'],[525,'8:45 am','Gym on Mon, Tue, Thu, Fri · brisk walk on Wed'],[615,'10:15 am','Meal 1 · post-workout breakfast'],[765,'12:45 pm','Meal 2 · lunch, then pack meals 3 and 4'],[810,'1:30 pm','Office · stand or walk 5 minutes every hour'],[990,'4:30 pm','Meal 3 · protein snack'],[1200,'8:00 pm','Meal 4 · dinner'],[1410,'11:30 pm','Home · shower, pack gym bag; milk only if hungry'],[1470,'12:30 am','Lights out · 7+ hours of sleep']];
+const BASE=[];
+const SETUP=[['scale','Kitchen scale bought (exact grams for the first 3 weeks)'],['tape','Measuring tape for waist'],['whey','Whey protein bought (if allowed)'],['blood','Blood test: HbA1c, lipids, TSH, vitamin D, B12, liver'],['boxes','Lunch boxes for meals 3 and 4'],['slot','Gym slot fixed at 8:45 am, Mon/Tue/Thu/Fri']];
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const diffD=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const fmtD=(s,o)=>pd(s).toLocaleDateString('en-IN',o||{weekday:'short',day:'numeric',month:'short'});
+const num=v=>{if(v===''||v==null)return null;const n=+v;return Number.isFinite(n)?n:null};
+const f1=n=>(Math.round(n*10)/10).toFixed(1);
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
+const todayS=()=>ds(new Date());
+const isMala=d=>d<=MALA_END;
+const wkStart=d=>{const w=pd(d).getDay();return addD(d,-((w+6)%7))};
+
+/* ---------- state + storage ---------- */
+let LOG={},SCANS={},META={},store=null,mode='wait',view='today',D=todayS(),range='8w',pickS={},showNV=false;
+const dirty={},timers={};let chain=Promise.resolve(),pendingRender=false;
+const day=d=>LOG[d]||(LOG[d]={});
+function banner(t){const b=$('banner');b.hidden=!t;b.textContent=t||''}
+function localSave(){try{localStorage.setItem('fit-app-v1',JSON.stringify({LOG,SCANS,META}))}catch(e){}}
+function localLoad(){try{const j=JSON.parse(localStorage.getItem('fit-app-v1')||'null');if(j){LOG=j.LOG||{};SCANS=j.SCANS||{};META=j.META||{}}}catch(e){}}
+function write(path,data,key,bumped){
+  if(!bumped)dirty[key]=(dirty[key]||0)+1;
+  if(mode!=='db'){localSave();delete dirty[key];return}
+  const seq=dirty[key];
+  chain=chain.then(()=>store.doc(path).set(data)).then(()=>{if(dirty[key]===seq)delete dirty[key];banner('')}).catch(e=>{banner(e&&e.code==='quota_exceeded'?'Storage is full: delete old scans or ask Claude to tidy the log.':'Last change was not saved. It will retry on your next change.')});
+}
+function save(d){const key='log/'+d;dirty[key]=(dirty[key]||0)+1;clearTimeout(timers[d]);timers[d]=setTimeout(()=>write(key,JSON.parse(JSON.stringify(LOG[d]||{})),key,true),600)}
+function saveMeta(){write('meta/setup',JSON.parse(JSON.stringify(META)),'meta/setup')}
+
+/* ---------- calculations ---------- */
+const itemKP=([k,q])=>{const f=F[k],per=f.per||100;return [f.k*q/per,f.p*q/per]};
+const optKP=o=>o.i.reduce((a,it)=>{const[k,p]=itemKP(it);return[a[0]+k,a[1]+p]},[0,0]);
+const avail=(m,d)=>Object.keys(m.o).filter(L=>!m.o[L].nv||!isMala(d)||showNV);
+function defOpt(m,d){const a=avail(m,d).filter(L=>!m.o[L].nv||!isMala(d));const i=((diffD(START,d)%a.length)+a.length)%a.length;return a[i]}
+function chosen(m,d){const x=(LOG[d]||{}).meals||{};const c=x[m.id];return c&&m.o[c.o]?c.o:defOpt(m,d)}
+function totals(d){
+  const x=LOG[d]||{},ms=x.meals||{};let k=0,p=0,n=0;
+  for(const m of M){const c=ms[m.id];if(c&&c.e&&m.o[c.o]){const[a,b]=optKP(m.o[c.o]);k+=a;p+=b;n++}}
+  if(x.late){const[a,b]=optKP(LATE);k+=a;p+=b}
+  if(x.addon){k+=ADDON.k;p+=ADDON.p}
+  k+=num(x.xk)||0;p+=num(x.xp)||0;return{k,p,n};
+}
+function chk(d){
+  const x=LOG[d]||{},t=totals(d),plan=WEEK[pd(d).getDay()],wd=!!(x.wo&&x.wo.d);
+  let tl,td;
+  if(plan==='WALK'){tl='Rest day: 30-minute brisk walk';td=!!x.walk||wd}
+  else if(plan==='BAD'){tl='Badminton, 2 hours';td=!!x.bad||wd}
+  else if(plan==='PS'){tl='Optional pump session or 45-minute walk';td=wd||!!x.walk}
+  else{tl=S[plan].n+' session in the gym';td=wd}
+  return[
+   {k:'w',l:'Morning weigh-in',d:num(x.w)!=null,c:'var(--r)'},
+   {k:'tr',l:tl,d:td,c:'var(--b)'},
+   {k:'ml',l:'All 4 meals on plan',d:t.n>=4,s:t.n+' of 4 ticked in Eat',c:'var(--y)'},
+   {k:'pr',l:'Protein 120 g or more',d:t.p>=120,s:Math.round(t.p)+' g so far',c:'var(--g)'},
+   {k:'st',l:'8,000 steps or more',d:(num(x.steps)||0)>=8000,c:'var(--r)'},
+   {k:'wa',l:'3 litres of water',d:(num(x.water)||0)>=3,c:'var(--b)'},
+   {k:'sl',l:'7 hours of sleep',d:(num(x.sleep)||0)>=7,c:'var(--y)'},
+   {k:'cl',l:'No sugar, fried food or bakery',d:!!x.clean,c:'var(--g)'}];
+}
+const score=d=>chk(d).filter(c=>c.d).length;
+function lastFor(exId,d){
+  const ds_=Object.keys(LOG).filter(k=>okDate(k)&&k<d).sort().reverse();
+  for(const k of ds_){const s=LOG[k].wo&&LOG[k].wo.sets&&LOG[k].wo.sets[exId];if(Array.isArray(s)&&s.some(r=>r&&num(r[1])))return{d:k,s}}
+  return null;
+}
+function nextInOrder(d){
+  const ds_=Object.keys(LOG).filter(k=>okDate(k)&&k<d).sort().reverse();
+  for(const k of ds_){const w=LOG[k].wo;if(w&&w.d&&ORDER.includes(w.s))return ORDER[(ORDER.indexOf(w.s)+1)%4]}
+  return 'UA';
+}
+function weights(){return Object.keys(LOG).filter(k=>okDate(k)&&num(LOG[k].w)!=null).sort().map(k=>({d:k,w:num(LOG[k].w)}))}
+function avg7(pts,d){const a=pts.filter(p=>p.d<=d&&diffD(p.d,d)<7);return a.length?a.reduce((s,p)=>s+p.w,0)/a.length:null}
+function startW(){const w=weights();if(w.length)return w[0].w;const s=Object.keys(SCANS).filter(okDate).sort().map(k=>num((SCANS[k]||{}).w)).filter(v=>v!=null);return s.length?s[s.length-1]:80}
+function knots(){return[[START,startW(),'Start']].concat(TARGETS)}
+function targetAt(d){const k=knots();if(d<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++){if(d<=k[i][0]){const a=k[i-1],b=k[i],t=diffD(a[0],d)/diffD(a[0],b[0]);return a[1]+(b[1]-a[1])*t}}return k[k.length-1][1]}
+const e1rm=(kg,r)=>kg*(1+r/30);
+function sessOf(d){const x=LOG[d]||{},plan=WEEK[pd(d).getDay()];return (x.wo&&S[x.wo.s]&&x.wo.s)||pickS[d]||(ORDER.includes(plan)||plan==='PS'?plan:null)}
+const firstDay=()=>{const p=weights();return p.length&&p[0].d<START?p[0].d:START};
+
+/* ---------- header + routing ---------- */
+function header(){
+  $('dlbl').textContent=fmtD(D);
+  $('tbtn').hidden=D===todayS();
+  const n=diffD(START,D)+1,sub=$('sub');
+  const left=diffD(D,MALA_END);
+  const bits=[n>=1?'Day <b>'+n+'</b> of the plan':'Plan starts <b>Mon 7 Dec</b>',left>=0?'Veg phase: <b>'+(left+1)+'</b> days left':'Eggs, chicken, fish unlocked','Saved on this phone'];
+  sub.innerHTML=bits.map(b=>'<span>'+b+'</span>').join('');
+  for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.dataset.v===view);
+}
+function route(){const h=location.hash.slice(1);view=['today','train','eat','progress','plan'].includes(h)?h:'today';render();window.scrollTo(0,0)}
+
+/* ---------- views ---------- */
+function vToday(){
+  const x=LOG[D]||{},c=chk(D),sc=c.filter(i=>i.d).length,dow=pd(D).getDay();
+  const ctrl=i=>{
+    if(i.k==='w')return `<input class="num" type="number" inputmode="decimal" step="0.1" placeholder="kg" data-f="w" value="${num(x.w)??''}" aria-label="Weight in kg">`;
+    if(i.k==='tr'){const p=WEEK[dow];if(p==='WALK')return tog('walk',x.walk);if(p==='BAD')return tog('bad',x.bad);return `<a class="btn ghost" href="#train" style="display:inline-grid;place-items:center;text-decoration:none">Open</a>`}
+    if(i.k==='ml'||i.k==='pr')return `<a class="btn ghost" href="#eat" style="display:inline-grid;place-items:center;text-decoration:none">Eat</a>`;
+    if(i.k==='st')return `<input class="num" type="number" inputmode="numeric" step="500" placeholder="steps" data-f="steps" value="${num(x.steps)??''}" aria-label="Steps">`;
+    if(i.k==='wa')return `<div class="step"><button data-a="wat" data-v="-0.5" aria-label="Less water">−</button><b id="wat">${f1(num(x.water)||0)} L</b><button data-a="wat" data-v="0.5" aria-label="More water">+</button></div>`;
+    if(i.k==='sl')return `<input class="num" type="number" inputmode="decimal" step="0.5" placeholder="hours" data-f="sleep" value="${num(x.sleep)??''}" aria-label="Sleep hours">`;
+    if(i.k==='cl')return tog('clean',x.clean);
+  };
+  const wk=wkStart(D),days=[...Array(7)].map((_,i)=>addD(wk,i));
+  const wo=days.filter(d=>LOG[d]&&LOG[d].wo&&LOG[d].wo.d).length;
+  const now=new Date();let mins=now.getHours()*60+now.getMinutes();if(mins<465)mins+=1440;
+  let cur=-1;if(D===todayS())SCHED.forEach((s,i)=>{if(s[0]<=mins)cur=i});
+  const empty=!Object.keys(LOG).some(okDate)&&!Object.keys(SCANS).length;
+  const nudge=Object.keys(LOG).some(okDate)&&(!META.lastBackup||diffD(META.lastBackup,todayS())>=7);
+  return `${empty?`<section class="card"><h3>Welcome</h3><p>Paste the setup code from Claude to load your Accuniq history, or just start logging below.</p><textarea id="imp" placeholder="Paste setup code"></textarea><p><button class="btn" data-a="import">Load setup code</button></p><p class="small mute" id="impmsg"></p></section>`:''}
+  ${nudge?`<div class="adv" style="--c:var(--b)">Your log lives on this phone. <button class="btn ghost" data-a="share" style="margin-left:6px">Back up now</button></div>`:''}
+  <section class="card hero">
+    <div class="big" id="score">${sc}<small> / 8 plates loaded</small></div>
+    <svg id="bar" viewBox="0 0 360 112" role="img" aria-label="Barbell with ${sc} of 8 plates loaded"></svg>
+    <div class="mute small">Every habit you finish loads a plate. Aim for 6 or more every day.</div>
+  </section>
+  <section class="card">${c.map(i=>`<div class="ck${i.d?' done':''}" id="ck-${i.k}" style="--c:${i.c}"><span class="dot"></span><div><div class="l">${esc(i.l)}</div>${i.s?`<div class="s" id="s-${i.k}">${esc(i.s)}</div>`:''}</div><div>${ctrl(i)}</div></div>`).join('')}
+    ${dow===0?`<div class="ck" style="--c:var(--mute)"><span class="dot" style="border-style:solid"></span><div><div class="l">Sunday waist check</div><div class="s">Tape at navel level, relaxed, before breakfast</div></div><input class="num" type="number" inputmode="decimal" step="0.5" placeholder="cm" data-f="waist" value="${num(x.waist)??''}" aria-label="Waist in cm"></div>`:''}
+  </section>
+  <h2>This week</h2>
+  <p class="mute small">${wo} of 4 gym sessions done. Tap a day to open it.</p>
+  <div class="week">${days.map(d=>{const s=score(d);return `<button data-a="go" data-d="${d}" class="${d===D?'sel':''}"><small>${fmtD(d,{weekday:'short'})}</small><span class="m"><span style="height:${s/8*100}%"></span></span><small>${s}/8</small></button>`}).join('')}</div>
+  <h2>${dow===0||dow===6?'Weekday schedule':'Today\'s schedule'}</h2>
+  ${dow===0?'<p class="mute small">Sunday: badminton 2 h. Eat the usual meals plus the badminton add-on in Eat.</p>':dow===6?'<p class="mute small">Saturday: optional pump session or 45-minute walk, same meals.</p>':''}
+  <ul class="sched">${SCHED.map((s,i)=>`<li class="${i===cur?'now':''}"><b>${s[1]}</b><span>${s[2]}</span></li>`).join('')}</ul>
+  <h2>Notes</h2>
+  <textarea data-f="note" placeholder="Energy, hunger, pain, anything worth remembering">${esc(x.note||'')}</textarea>`;
+}
+const tog=(f,on)=>`<button class="btn tog ${on?'done':'ghost'}" data-a="tog" data-f="${f}">${on?'Done':'Mark'}</button>`;
+function drawBar(){
+  const s=$('bar');if(!s)return;const n=score(D);const cols=['var(--r)','var(--b)','var(--y)','var(--g)'],hs=[96,86,74,60];
+  let g='<rect x="14" y="53" width="332" height="6" rx="3" fill="var(--mute)"/><rect x="40" y="50" width="76" height="12" rx="3" fill="var(--gr)"/><rect x="244" y="50" width="76" height="12" rx="3" fill="var(--gr)"/><rect x="116" y="44" width="8" height="24" rx="2" fill="var(--mute)"/><rect x="236" y="44" width="8" height="24" rx="2" fill="var(--mute)"/>';
+  for(let i=0;i<4;i++){const h=hs[i],y=56-h/2;[[100-i*17,2*i],[244+i*17,2*i+1]].forEach(([xx,ord])=>{const on=ord<n;g+=on?`<rect x="${xx}" y="${y}" width="15" height="${h}" rx="3" fill="${cols[i]}"/><rect x="${xx+2}" y="${y+3}" width="3" height="${h-6}" rx="1.5" fill="#fff" opacity=".28"/>`:`<rect x="${xx+1}" y="${y+1}" width="13" height="${h-2}" rx="3" fill="none" stroke="var(--gr)" stroke-width="2" stroke-dasharray="4 3"/>`})}
+  s.innerHTML=g;s.setAttribute('aria-label','Barbell with '+n+' of 8 plates loaded');
+}
+function refreshToday(){
+  const c=chk(D);for(const i of c){const el=$('ck-'+i.k);if(el){el.classList.toggle('done',i.d);const s=$('s-'+i.k);if(s&&i.s)s.textContent=i.s}}
+  const n=c.filter(i=>i.d).length;const sc=$('score');if(sc)sc.firstChild.textContent=n;drawBar();
+}
+
+function vTrain(){
+  const x=LOG[D]||{},plan=WEEK[pd(D).getDay()],nio=nextInOrder(D);
+  const sk=sessOf(D);
+  let rest='';
+  if(plan==='WALK')rest=`<div class="card"><h3>Wednesday: rest from lifting</h3><p>Walk briskly for 30 minutes. Missed a session this week? Do <b>${S[nio].n}</b> instead.</p>${tog('walk',x.walk)}</div>`;
+  if(plan==='BAD')rest=`<div class="card"><h3>Sunday: badminton, 2 hours</h3><p>Warm up 5 minutes, drink 750 ml water during play. Eat the badminton add-on in Eat.</p>${tog('bad',x.bad)}</div>`;
+  const chips=`<div class="chips">${Object.keys(S).map(k=>`<button class="chip ${k===sk?'on':''}" data-a="pick" data-s="${k}">${S[k].n}${k===nio&&k!==sk?' · next':''}</button>`).join('')}</div>`;
+  const hint=ORDER.includes(plan)&&plan!==nio&&!(x.wo&&x.wo.d)?`<p class="adv small" style="--c:var(--y)">Next in order is <b>${S[nio].n}</b> (the last finished session was before it). The order matters more than the weekday.</p>`:'';
+  if(!sk)return rest+`<h2>Pick a session</h2>${chips}`;
+  const s=S[sk],sets=(x.wo&&x.wo.sets)||{};
+  return rest+hint+chips+`
+  <div class="sess" style="--c:${s.c}"><h2 style="margin:0">${s.n}</h2><div class="mute">${s.d} · about 60–70 minutes</div></div>
+  <div class="ck${x.wo&&x.wo.warm?' done':''}" style="--c:var(--mute)"><span class="dot"></span><div><div class="l">Warm-up</div><div class="s">5 min bike, then 2 light sets of the first lift</div></div>${togW('warm',x.wo&&x.wo.warm)}</div>
+  ${s.ex.map(e=>{const L=lastFor(e.id,D),cur=sets[e.id]||[];
+    let h='';if(L){const top=L.s.slice(0,e.s).filter(r=>r&&num(r[1])!=null);if(top.length>=e.s&&top.every(r=>num(r[1])>=e.r[1]))h=e.up?`Hit the top last time: add ${e.up} kg`:'Hit the top last time: add reps or hold a dumbbell';else h='Same weight, beat last time by a rep'}
+    return `<div class="ex"><div class="hd"><span class="t">${e.n}${e.ss?' <span class="ss">superset ↓</span>':''}</span><span class="tg">${e.s} × ${e.r[0]===e.r[1]?e.r[0]:e.r[0]+'–'+e.r[1]} · ${e.rest==='0 s'?'no rest':e.rest}</span></div>${e.tip?`<div class="tip">${e.tip}</div>`:''}
+    ${L?`<div class="last mute">Last (${fmtD(L.d,{day:'numeric',month:'short'})}): ${L.s.filter(r=>r&&num(r[1])!=null).map(r=>`${num(r[0])??0}×${num(r[1])}`).join(', ')}</div><span class="hint">${h}</span>`:'<div class="last mute">First time: pick a weight you could lift 2 more reps with.</div>'}
+    <div class="sets">${[...Array(e.s)].map((_,i)=>{const c=cur[i]||[],p=(L&&L.s[i])||[];return `<div class="set"><span class="k">Set ${i+1}</span><input type="number" inputmode="decimal" step="0.5" data-set="${e.id}|${i}|0" value="${num(c[0])??''}" placeholder="${num(p[0])??'kg'}" aria-label="${e.n} set ${i+1} kg"><input type="number" inputmode="numeric" step="1" data-set="${e.id}|${i}|1" value="${num(c[1])??''}" placeholder="${num(p[1])!=null?num(p[1])+' reps':'reps'}" aria-label="${e.n} set ${i+1} reps"></div>`}).join('')}</div></div>`}).join('')}
+  <div class="ck${x.wo&&x.wo.fin?' done':''}" style="--c:var(--mute)"><span class="dot"></span><div><div class="l">Finisher</div><div class="s">10 min incline walk: incline 8–10, 5 km/h</div></div>${togW('fin',x.wo&&x.wo.fin)}</div>
+  <p><button class="btn ${x.wo&&x.wo.d?'done':''}" data-a="finish" style="width:100%">${x.wo&&x.wo.d?'Session done ✓ (tap to undo)':'Finish session'}</button></p>
+  <details><summary>How to train</summary><ol><li>Stop each set 1–2 reps before failure. 80–90% effort is right.</li><li>Placeholders show last time. When every set hits the top of the range, add the weight in the badge.</li><li>Rest as written; supersets have no rest between the pair.</li><li>One drop set (25-15-10) on the last exercise is fine if you enjoy it.</li><li>Sharp joint or back pain: stop that exercise and swap it.</li></ol></details>`;
+}
+const togW=(f,on)=>`<button class="btn tog ${on?'done':'ghost'}" data-a="togw" data-f="${f}">${on?'Done':'Mark'}</button>`;
+
+function vEat(){
+  const x=LOG[D]||{},t=totals(D),ms=x.meals||{},dow=pd(D).getDay();
+  const bar=(lab,v,max,c,unit)=>`<div class="mrow"><span>${lab}</span><span>${Math.round(v).toLocaleString('en-IN')} / ${max.toLocaleString('en-IN')} ${unit}</span></div><div class="meter" style="--c:${c}"><span style="width:${Math.min(100,v/max*100)}%"></span></div>`;
+  const amt=([k,q])=>{const u=F[k].u||'g';return u==='pc'?q+' pc':u==='glass'?q+' glass':q+' '+u};
+  return `
+  <section class="card">
+    <h3>${fmtD(D)} · eaten so far</h3>
+    ${bar('Calories',t.k,1850,t.k>1950?'var(--r)':'var(--acc)','kcal')}
+    ${bar('Protein',t.p,130,'var(--g)','g')}
+    <div class="small mute">Tick each meal after eating it. Day target 1,750–1,950 kcal and at least 120 g protein.</div>
+  </section>
+  <p class="small mute">${isMala(D)?'Vegetarian until 6 Jan: no eggs, meat, onion or garlic; dairy and whey included. ':'From 7 Jan the D options add eggs, chicken and fish. '}Values are approximate (Indian food tables and USDA); packaged foods vary, so check labels. Weigh dry or raw food on a kitchen scale for the first 3 weeks.</p>
+  ${isMala(D)?`<button class="chip ${showNV?'on':''}" data-a="nv">Preview egg, chicken and fish options</button>`:''}
+  ${M.map(m=>{const L=chosen(m,D),o=m.o[L],[k,p]=optKP(o),eaten=ms[m.id]&&ms[m.id].e&&ms[m.id].o===L;
+   return `<section class="meal" style="--c:${m.c}"><div class="hd"><h3>${m.n}</h3><span class="tm">${m.t}</span></div>
+   <div class="chips">${avail(m,D).map(K=>`<button class="chip ${K===L?'on':''}" data-a="opt" data-m="${m.id}" data-o="${K}">${K}${m.o[K].nv?' · non-veg':''}</button>`).join('')}</div>
+   <b>${esc(o.n)}</b>
+   <table><thead><tr><th>Food</th><th>Amount</th><th class="n">Protein</th><th class="n">kcal</th></tr></thead><tbody>
+   ${o.i.map(it=>{const[a,b]=itemKP(it);return `<tr><td>${F[it[0]].n}</td><td>${amt(it)}<span class="h">${it[2]}</span></td><td class="n">${f1(b)} g</td><td class="n">${Math.round(a)}</td></tr>`}).join('')}
+   </tbody><tfoot><tr><td colspan="2">Meal total</td><td class="n">${f1(p)} g</td><td class="n">${Math.round(k)}</td></tr></tfoot></table>
+   <div class="prep">${o.h}</div>
+   <button class="btn ${eaten?'done':''}" data-a="eat" data-m="${m.id}" data-o="${L}">${eaten?'Eaten ✓':'Mark eaten'}</button></section>`}).join('')}
+  <section class="card"><div class="ck${x.late?' done':''}" style="--c:var(--mute)"><span class="dot"></span><div><div class="l">${LATE.n}</div><div class="s">200 ml toned milk, no sugar · ${f1(optKP(LATE)[1])} g protein · ${Math.round(optKP(LATE)[0])} kcal</div></div>${tog('late',x.late)}</div>
+  ${dow===0?`<div class="ck${x.addon?' done':''}" style="--c:var(--mute)"><span class="dot"></span><div><div class="l">Badminton add-on</div><div class="s">1 banana before play + 30 g extra raw rice at lunch · ${ADDON.k} kcal</div></div>${tog('addon',x.addon)}</div>`:''}
+  <div class="ck" style="--c:var(--mute)"><span class="dot" style="border-style:solid"></span><div><div class="l">Anything off-plan</div><div class="s">Prasadam, a sweet, a restaurant meal: log honest estimates</div></div><div style="display:flex;gap:6px"><input class="num" style="width:76px" type="number" inputmode="numeric" placeholder="kcal" data-f="xk" value="${num(x.xk)??''}" aria-label="Extra kcal"><input class="num" style="width:70px" type="number" inputmode="numeric" placeholder="g prot" data-f="xp" value="${num(x.xp)??''}" aria-label="Extra protein"></div></div></section>
+  <h2>Food rules</h2>
+  <ul><li>Protein first on every plate, then vegetables, then rice or roti.</li><li>Oil or ghee: the 1 tsp per meal is measured, not poured.</li><li>No sugar in tea or coffee, no juice, no fried snacks or bakery items.</li><li>Prasadam or a function meal: take a small portion and log it as off-plan.</li><li>Eating out: dal-rice with curd, pesarattu, or a paneer dish with 2 phulka. Skip vada, poori, parotta and biryani.</li><li>No whey allowed? Replace each scoop with 200 g hung curd (18 g protein, 200 kcal).</li><li>Water: 3–3.5 L a day; a 1 L bottle at your desk, refilled twice.</li></ul>
+  <details><summary>Weekly shopping list</summary>${shop()}</details>`;
+}
+function shop(){
+  const tot={};const add=(k,q)=>tot[k]=(tot[k]||0)+q;
+  for(let i=0;i<7;i++){const d=addD(wkStart(D),i);for(const m of M){const o=m.o[defOpt(m,d)];o.i.forEach(([k,q])=>add(k,q))}add('milk',200)}
+  const hung=tot.hung||0;delete tot.hung;tot.curd=(tot.curd||0)+hung*2;
+  const rows=Object.keys(tot).map(k=>{const f=F[k],q=tot[k];let a;if(f.u==='pc')a=Math.ceil(q)+' pc';else if(f.u==='glass')a=Math.ceil(q)+' glasses (≈'+Math.ceil(q*75/50)*50+' g curd)';else if(k==='whey')a=Math.round(q/30)+' scoops ('+q+' g)';else if(f.u==='ml')a=(Math.ceil(q/250)*0.25).toFixed(2).replace(/\.?0+$/,'')+' L';else a=(Math.ceil(q/50)*50)+' g';return `<tr><td>${f.n}${k==='curd'?' (includes curd to hang)':''}</td><td class="n">${a}</td></tr>`}).join('');
+  return `<p class="small mute">For this week, using the default rotation (A, B, C…). Round up to the pack size.</p><table><tbody>${rows}</tbody></table>`;
+}
+
+function vProgress(){
+  const pts=weights(),T=todayS(),last=pts.length?pts[pts.length-1]:null;
+  const cur=last?avg7(pts,last.d):null,sw=startW();
+  const tgt=targetAt(T),nxt=TARGETS.find(t=>t[0]>=T);
+  const ses=Object.keys(LOG).filter(k=>okDate(k)&&LOG[k].wo&&LOG[k].wo.d).length;
+  const weeksIn=Math.max(1,Math.ceil((diffD(START,T)+1)/7));
+  const kp=[['7-day average',cur!=null?f1(cur)+' kg':'—',last?'last weigh-in '+fmtD(last.d,{day:'numeric',month:'short'}):'log a weigh-in on Today'],['Since start',cur!=null?(cur-sw<=0?'−':'+')+f1(Math.abs(cur-sw))+' kg':'—','start '+f1(sw)+' kg'],['Versus target path',cur!=null?(cur-tgt<=0?'Ahead ':'Behind ')+f1(Math.abs(cur-tgt))+' kg':'—','path today '+f1(tgt)+' kg'],['Gym sessions',String(ses),'about '+weeksIn*4+' planned so far']];
+  /* weekly */
+  const wk={};pts.forEach(p=>{const w=wkStart(p.d);(wk[w]=wk[w]||[]).push(p.w)});
+  const done=Object.keys(wk).sort().filter(w=>addD(w,6)<T).map(w=>({w,a:wk[w].reduce((s,v)=>s+v,0)/wk[w].length}));
+  let adv=['var(--b)','Keep logging. Advice appears after 2 full weeks of weigh-ins.'];
+  if(done.length>=2){const n=done.length,dl=done[n-1].a-done[n-2].a,dp=n>=3?done[n-2].a-done[n-3].a:null;
+    if(dl>-0.2&&dp!=null&&dp>-0.2)adv=['var(--r)',`Plateau: the weekly average moved ${f1(dl)} kg and ${f1(dp)} kg in the last two weeks. Cut 150–200 kcal (half the rice or 1 phulka at dinner) or add 2,000 steps a day.`];
+    else if(dl<-1&&diffD(START,T)>21)adv=['var(--y)',`Fast loss: ${f1(dl)} kg last week. If your lifts are dropping, add 150 kcal (an extra 40 g rice or a banana).`];
+    else adv=['var(--g)',`On track: ${f1(dl)} kg last week. Change nothing.`]}
+  const rows=[];if(pts.length){for(let w=wkStart(T);w>=wkStart(firstDay());w=addD(w,-7)){const dd=[...Array(7)].map((_,i)=>addD(w,i));const ws=pts.filter(p=>wkStart(p.d)===w);if(!ws.length&&!dd.some(d=>LOG[d]))continue;const a=ws.length?ws.reduce((s,p)=>s+p.w,0)/ws.length:null;const pw=pts.filter(p=>wkStart(p.d)===addD(w,-7));const pa=pw.length?pw.reduce((s,p)=>s+p.w,0)/pw.length:null;const wst=dd.map(d=>num((LOG[d]||{}).waist)).filter(v=>v!=null).pop();const se=dd.filter(d=>LOG[d]&&LOG[d].wo&&LOG[d].wo.d).length;const stp=dd.map(d=>num((LOG[d]||{}).steps)).filter(v=>v!=null);const scs=dd.filter(d=>d<=T).map(score);rows.push(`<tr><td>${fmtD(w,{day:'numeric',month:'short'})}</td><td class="n">${a!=null?f1(a):'—'}</td><td class="n">${a!=null&&pa!=null?(a-pa<=0?'−':'+')+f1(Math.abs(a-pa)):'—'}</td><td class="n">${wst??'—'}</td><td class="n">${se}/4</td><td class="n">${stp.length?Math.round(stp.reduce((s,v)=>s+v,0)/stp.length).toLocaleString('en-IN'):'—'}</td><td class="n">${scs.length?f1(scs.reduce((s,v)=>s+v,0)/scs.length):'—'}</td></tr>`)}}
+  /* lifts */
+  const LIFTS=[['bench','Bench press'],['squat','Squat'],['dead','Deadlift'],['mil','Military press']];
+  const lr=LIFTS.map(([id,n])=>{const ses_=Object.keys(LOG).filter(okDate).sort().map(d=>{const s=LOG[d].wo&&LOG[d].wo.sets&&LOG[d].wo.sets[id];if(!Array.isArray(s))return null;const b=Math.max(0,...s.filter(r=>r&&num(r[0])>0&&num(r[1])>0).map(r=>e1rm(num(r[0]),num(r[1]))));return b>0?{d,b}:null}).filter(Boolean);
+    if(!ses_.length)return `<tr><td>${n}</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>`;const a=ses_[0].b,z=ses_[ses_.length-1].b;return `<tr><td>${n}</td><td class="n">${Math.round(a)} kg</td><td class="n">${Math.round(z)} kg</td><td class="n">${z-a>=0?'+':'−'}${Math.round(Math.abs(z-a))} kg</td></tr>`}).join('');
+  const scans=BASE.map(s=>({...s,base:1})).concat(Object.keys(SCANS).filter(okDate).map(k=>{const v=SCANS[k]||{};return{d:k,w:num(v.w),bf:num(v.bf),fm:num(v.fm),smm:num(v.smm),whr:num(v.whr)}})).sort((a,b)=>a.d<b.d?-1:1);
+  const mx=Math.max(35,...scans.map(s=>Math.max(s.fm||0,s.smm||0)));
+  return `
+  <h2 style="margin-top:4px">Weight versus the target path</h2>
+  <div class="kpis">${kp.map(k=>`<div class="kpi"><div class="c">${k[0]}</div><div class="v">${k[1]}</div><div class="c">${k[2]}</div></div>`).join('')}</div>
+  <div class="chips"><button class="chip ${range==='8w'?'on':''}" data-a="range" data-r="8w">First 8 weeks</button><button class="chip ${range==='all'?'on':''}" data-a="range" data-r="all">Whole plan</button></div>
+  <div class="fig"><svg id="wchart" role="img" aria-label="Weight chart"></svg></div>
+  <p class="small mute">Dots: daily weigh-ins. Solid line: 7-day average, the number that counts. Dashed: target path${nxt?', next milestone '+nxt[1]+' kg by '+nxt[2]:''}.</p>
+  <div class="adv" style="--c:${adv[0]}">${adv[1]}</div>
+  <h2>Week by week</h2>
+  <div class="scroll"><table><thead><tr><th>Week of</th><th class="n">Avg kg</th><th class="n">Change</th><th class="n">Waist cm</th><th class="n">Gym</th><th class="n">Avg steps</th><th class="n">Score</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="7" class="mute">Your first week appears after your first weigh-in.</td></tr>'}</tbody></table></div>
+  <h2>Strength (estimated 1-rep max)</h2>
+  <p class="small mute">Strength holding steady while weight drops means the loss is fat, not muscle.</p>
+  <table><thead><tr><th>Lift</th><th class="n">First</th><th class="n">Latest</th><th class="n">Change</th></tr></thead><tbody>${lr}</tbody></table>
+  <h2>Accuniq scans</h2>
+  <div class="bars">${scans.map(s=>`<div class="row"><span>${fmtD(s.d,{day:'numeric',month:'short',year:'2-digit'})}</span><div class="tr"><span style="width:${(s.fm||0)/mx*100}%;background:var(--r)">Fat ${s.fm??'—'} kg</span><span style="width:${(s.smm||0)/mx*100}%;background:var(--b)">Muscle ${s.smm??'—'} kg</span></div></div>`).join('')}</div>
+  <div class="scroll"><table><thead><tr><th>Date</th><th class="n">Weight</th><th class="n">Body fat</th><th class="n">Fat mass</th><th class="n">SMM</th><th class="n">WHR</th><th></th></tr></thead><tbody>${scans.slice().reverse().map(s=>`<tr><td>${fmtD(s.d,{day:'numeric',month:'short',year:'numeric'})}</td><td class="n">${s.w!=null?f1(s.w):'—'}</td><td class="n">${s.bf!=null?f1(s.bf)+'%':'—'}</td><td class="n">${s.fm!=null?f1(s.fm):'—'}</td><td class="n">${s.smm!=null?f1(s.smm):'—'}</td><td class="n">${s.whr??'—'}</td><td>${s.base?'':`<button class="chip" data-a="delscan" data-d="${s.d}" aria-label="Delete scan">✕</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <details><summary>Add a new scan</summary><p class="small mute">Scan every 4–6 weeks, in the morning, before food, water or exercise.</p>
+  <form class="form" id="scanf"><label>Date<input type="date" name="d" value="${T}" required></label><label>Weight kg<input name="w" type="number" step="0.1" inputmode="decimal"></label><label>Body fat %<input name="bf" type="number" step="0.1" inputmode="decimal"></label><label>Fat mass kg<input name="fm" type="number" step="0.1" inputmode="decimal"></label><label>SMM kg<input name="smm" type="number" step="0.1" inputmode="decimal"></label><label>Waist-hip ratio<input name="whr" type="number" step="0.01" inputmode="decimal"></label><button class="btn" type="submit">Save scan</button></form></details>`;
+}
+function drawW(){
+  const s=$('wchart');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const pts=weights(),K=knots(),last=pts.length?pts[pts.length-1].d:START;
+  const x0=firstDay(),x1=range==='all'?'2027-12-31':[addD(START,56),addD(last,10)].sort().pop();
+  const span=diffD(x0,x1)||1,pl=40,pr=14,pt=16,pb=28;
+  const kin=[[x0,targetAt(x0)]].concat(K.filter(k=>k[0]>x0&&k[0]<x1).map(k=>[k[0],k[1],k[2]])).concat([[x1,targetAt(x1)]]);
+  const vis=pts.filter(p=>p.d>=x0&&p.d<=x1);
+  const ys=vis.map(p=>p.w).concat(kin.map(k=>k[1]));
+  let y0=Math.floor(Math.min(...ys)-0.6),y1=Math.ceil(Math.max(...ys)+0.6);
+  const X=d=>pl+diffD(x0,d)/span*(W-pl-pr),Y=v=>pt+(y1-v)/(y1-y0)*(H-pt-pb);
+  const st=(y1-y0)>12?4:(y1-y0)>6?2:1;let g='';
+  for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
+  const m0=pd(x0);m0.setDate(1);m0.setMonth(m0.getMonth()+1);let cnt=0;
+  for(let m=new Date(m0);ds(m)<=x1;m.setMonth(m.getMonth()+(range==='all'&&W<520?3:range==='all'?2:1))){const d=ds(m);g+=`<line x1="${X(d)}" x2="${X(d)}" y1="${pt}" y2="${H-pb}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${X(d)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${m.toLocaleDateString('en-IN',{month:'short'})}${m.getMonth()===0?" '"+String(m.getFullYear()).slice(2):''}</text>`;cnt++}
+  g+=`<polyline points="${kin.map(k=>X(k[0])+','+Y(k[1])).join(' ')}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  kin.filter(k=>k[2]).forEach(k=>{const xx=X(k[0]),yy=Y(k[1]);g+=`<rect x="${xx-5}" y="${yy-5}" width="10" height="10" transform="rotate(45 ${xx} ${yy})" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${Math.min(xx,W-pr-4)}" y="${yy-12}" text-anchor="${xx>W-60?'end':'middle'}" font-size="12" font-weight="700" fill="var(--ink)">${W<520?k[1]:k[1]+' kg · '+k[2]}</text>`});
+  vis.forEach(p=>g+=`<circle cx="${X(p.d)}" cy="${Y(p.w)}" r="3" fill="var(--acc)" opacity=".45"/>`);
+  if(vis.length>1)g+=`<polyline points="${vis.map(p=>X(p.d)+','+Y(avg7(pts,p.d))).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(vis.length){const p=vis[vis.length-1],a=avg7(pts,p.d);g+=`<circle cx="${X(p.d)}" cy="${Y(a)}" r="5" fill="var(--acc)"/><text x="${X(p.d)-8}" y="${Y(a)-10}" text-anchor="end" font-size="13" font-weight="700" fill="var(--acc)">${f1(a)} kg</text>`}
+  else g+=`<text x="${(W+pl)/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mute)">Log your first weigh-in on Today to start the line</text>`;
+  s.innerHTML=g;
+}
+
+function vPlan(){
+  const T=todayS(),cur=(()=>{const p=weights();return p.length?avg7(p,p[p.length-1].d):null})();
+  return `
+  <h2 style="margin-top:4px">The plan in one line</h2>
+  <p>Lose 0.5–0.8 kg a week by eating about 1,850 kcal with 120–140 g protein, lifting 4 days a week to keep your muscle, and walking 8,000+ steps a day.</p>
+  <h2>Milestones</h2>
+  <div class="scroll"><table><thead><tr><th>By</th><th>Weight</th><th>Body fat</th><th>What you'll notice</th></tr></thead><tbody>${MILES.map((m,i)=>{const hit=cur!=null&&cur<=TARGETS[i][1]+0.5;return `<tr><td><b>${m[0]}</b>${hit?' <span style="color:var(--ok)">✓ reached</span>':''}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td></tr>`}).join('')}</tbody></table></div>
+  <h2>The week</h2>
+  <table><tbody>${[['Mon','Upper A (heavy)','var(--r)'],['Tue','Lower A (heavy)','var(--b)'],['Wed','Rest · 30-min brisk walk','var(--line)'],['Thu','Upper B','var(--y)'],['Fri','Lower B','var(--g)'],['Sat','Optional pump session or 45-min walk','var(--line)'],['Sun','Badminton 2 h','var(--line)']].map(r=>`<tr><td style="border-left:6px solid ${r[2]};width:64px"><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table>
+  <h2>Training rules</h2>
+  <ol><li>Gym at 8:45 am on fixed days, treated like office login.</li><li>Bad day? Go for 30 minutes and do the first 2 exercises. Showing up counts most.</li><li>Never miss twice in a row. If you miss one, do the next session in order.</li><li>Log every set. Add weight only when every set hits the top of the range.</li><li>Dropped from the old 100-day sheet: power cleans (need coaching), press behind the neck (shoulder strain), 10×10 squats and 100-rep sets (too much fatigue while eating less).</li></ol>
+  <h2>When to adjust</h2>
+  <ul><li>Weekly average flat 2 weeks in a row: cut 150–200 kcal or add 2,000 steps a day. Progress shows this automatically.</li><li>Losing over 1 kg a week after week 3 with lifts dropping: add 150 kcal.</li><li>Daily jumps after salty food or leg day are water. Only the 7-day average matters.</li><li>Creatine (3–5 g a day, optional) adds 1–2 kg of water in the first weeks: judge by waist then.</li></ul>
+  <h2>Health and safety</h2>
+  <ul><li>Get one blood test this month: fasting glucose and HbA1c, lipid profile, TSH, vitamin D, vitamin B12, liver function.</li><li>Never go below about 1,600 kcal a day. No fat burners, diuretics or sauna suits.</li><li>On a full fasting day, walk instead of lifting.</li><li>Chest pain, dizziness or unusual breathlessness: stop and see a doctor.</li></ul>
+  <h2>Setup checklist</h2>
+  <section class="card">${SETUP.map(([k,l])=>`<div class="ck${META[k]?' done':''}" style="--c:var(--g)"><span class="dot"></span><div class="l">${l}</div><button class="btn tog ${META[k]?'done':'ghost'}" data-a="setup" data-k="${k}">${META[k]?'Done':'Mark'}</button></div>`).join('')}</section>
+  <h2>Your data</h2>
+  <p>Everything you log stays on this phone${META.lastBackup?'. Last backup: <b>'+fmtD(META.lastBackup,{day:'numeric',month:'short'})+'</b>':''}. Back up once a week: tap Share and send it to yourself on WhatsApp or Notes. For a progress review, send the backup to Claude.</p>
+  <div class="chips"><button class="btn" data-a="share">Share backup</button><button class="btn ghost" data-a="copy">Copy backup</button></div><p class="small mute" id="copymsg"></p><textarea id="copybox" hidden readonly></textarea>
+  <details><summary>Restore a backup or setup code</summary><p class="small mute">Paste the text and tap Restore. Entries in it are added to this phone; nothing else is deleted.</p><textarea id="imp" placeholder="Paste here"></textarea><p><button class="btn" data-a="import">Restore</button></p><p class="small mute" id="impmsg"></p></details>`;
+}
+
+/* ---------- render ---------- */
+const V={today:vToday,train:vTrain,eat:vEat,progress:vProgress,plan:vPlan};
+const roW=new ResizeObserver(()=>drawW());
+function render(){
+  header();$('main').innerHTML=V[view]();pendingRender=false;
+  if(view==='today')drawBar();
+  roW.disconnect();if(view==='progress'){const s=$('wchart');if(s){roW.observe(s);drawW()}}
+}
+function softRender(){const a=document.activeElement;if(a&&$('main').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)){pendingRender=true;header();return}render()}
+
+/* ---------- events ---------- */
+const main=$('main');
+main.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.f){const x=day(D),f=t.dataset.f;if(f==='note')x.note=t.value.slice(0,2000);else{const v=num(t.value);if(v==null)delete x[f];else x[f]=v}save(D);if(view==='today')refreshToday();return}
+  if(t.dataset.set){const[id,i,j]=t.dataset.set.split('|'),x=day(D);x.wo=x.wo||{};x.wo.s=x.wo.s||sessOf(D)||nextInOrder(D);x.wo.sets=x.wo.sets||{};const a=x.wo.sets[id]=x.wo.sets[id]||[];const r=a[+i]=a[+i]||[null,null];r[+j]=num(t.value);for(let k=0;k<a.length;k++)if(!a[k])a[k]=[null,null];save(D)}
+});
+main.addEventListener('change',e=>{if(e.target.dataset.f&&view==='eat')pendingRender=true});
+main.addEventListener('focusout',()=>{if(pendingRender)setTimeout(()=>{const a=document.activeElement;if(!(a&&main.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)))render()},0)});
+main.addEventListener('submit',e=>{
+  if(e.target.id!=='scanf')return;e.preventDefault();const fd=new FormData(e.target),d=String(fd.get('d')||'');if(!okDate(d))return;
+  const o={};['w','bf','fm','smm','whr'].forEach(k=>{const v=num(fd.get(k));if(v!=null)o[k]=v});SCANS[d]=o;write('scans/'+d,o,'scans/'+d);render();
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,x=()=>day(D);
+  if(a==='prev'){D=addD(D,-1);render()}
+  else if(a==='next'){D=addD(D,1);render()}
+  else if(a==='today'){D=todayS();render()}
+  else if(a==='go'){D=b.dataset.d;render()}
+  else if(a==='tog'){const f=b.dataset.f;x()[f]=!x()[f];save(D);render()}
+  else if(a==='togw'){const w=x().wo=x().wo||{s:sessOf(D)||nextInOrder(D)};w[b.dataset.f]=!w[b.dataset.f];save(D);render()}
+  else if(a==='wat'){const v=Math.max(0,Math.min(8,(num(x().water)||0)+(+b.dataset.v)));x().water=v;save(D);$('wat').textContent=f1(v)+' L';refreshToday()}
+  else if(a==='pick'){const k=b.dataset.s;pickS[D]=k;const w=(LOG[D]||{}).wo;if(w){w.s=k;save(D)}render()}
+  else if(a==='finish'){const w=x().wo=x().wo||{};const sel=document.querySelector('.chip.on[data-a=pick]');w.s=w.s||(sel&&sel.dataset.s)||sessOf(D)||nextInOrder(D);w.d=!w.d;save(D);render()}
+  else if(a==='opt'){const ms=x().meals=x().meals||{};const m=b.dataset.m;ms[m]={o:b.dataset.o,e:!!(ms[m]&&ms[m].e)};save(D);render()}
+  else if(a==='eat'){const ms=x().meals=x().meals||{};const m=b.dataset.m;const c=ms[m];ms[m]={o:b.dataset.o,e:!(c&&c.e&&c.o===b.dataset.o)};save(D);render()}
+  else if(a==='nv'){showNV=!showNV;render()}
+  else if(a==='range'){range=b.dataset.r;render()}
+  else if(a==='setup'){const k=b.dataset.k;META[k]=!META[k];saveMeta();render()}
+  else if(a==='delscan'){const d=b.dataset.d;delete SCANS[d];if(mode==='db')store.doc('scans/'+d).delete().catch(()=>{});else localSave();render()}
+  else if(a==='copy'||a==='share'){const txt=JSON.stringify({app:'fit',saved:todayS(),log:LOG,scans:SCANS,setup:META});const msg=$('copymsg'),box=$('copybox');
+    const ok=()=>{META.lastBackup=todayS();saveMeta();if(msg)msg.textContent=a==='share'?'Backup shared.':'Copied. Paste it into Notes or WhatsApp to keep it safe.'};
+    const fb=()=>{if(box){box.hidden=false;box.value=txt;box.select()}if(msg)msg.textContent='Copy was blocked. The backup is selected in the box below.'};
+    if(a==='share'&&navigator.share){navigator.share({title:'Fitness backup '+todayS(),text:txt}).then(()=>{ok();render()},()=>{})}
+    else{try{navigator.clipboard.writeText(txt).then(()=>{ok();if(view!=='plan')render()},fb)}catch(err){fb()}}}
+  else if(a==='import'){const t=$('imp'),msg=$('impmsg');try{const j=JSON.parse(t.value.trim());let n=0;
+    if(j.log&&typeof j.log==='object')for(const k of Object.keys(j.log))if(okDate(k)&&j.log[k]&&typeof j.log[k]==='object'){LOG[k]=Object.assign({},j.log[k],LOG[k]||{});n++}
+    if(j.scans&&typeof j.scans==='object')for(const k of Object.keys(j.scans))if(okDate(k)&&j.scans[k]&&typeof j.scans[k]==='object'){SCANS[k]=j.scans[k];n++}
+    if(j.setup&&typeof j.setup==='object')META=Object.assign({},j.setup,META);
+    localSave();msg.textContent='Loaded '+n+' entries.';render()}catch(err){msg.textContent='That text is not a valid backup. Copy it again in full.'}}
+});
+window.addEventListener('hashchange',route);
+
+/* ---------- start ---------- */
+mode='local';localLoad();route();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+if(!standalone)banner(/iPhone|iPad/.test(navigator.userAgent)?'Install: tap Share (the square with the arrow), then Add to Home Screen.':'Install: open the browser menu, then Add to Home screen or Install app.');
+}
+</script>
+</body>
+</html>
