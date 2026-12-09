@@ -21,6 +21,7 @@
    COLOUR+TYPE: deep teal band (growth), white ground, coral, saffron, sea-green and rose petals; Barlow Condensed + Inter
    LAYOUT: one-column app up to 760px, date header, tab bar at the bottom */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1514);--card:light-dark(#f1f5f4,#18211f);--line:light-dark(#dbe3e1,#2a3533);--ink:light-dark(#14201e,#e8efed);--mute:light-dark(#566664,#9cadaa);--band:#12332e;--acc:#ff6b5a;--p1:#ff6b5a;--p2:#e9a23b;--p3:#2a9d8f;--p4:#e76f91;--gr:light-dark(#c3cecb,#3a4745);--ok:light-dark(#1f8f6a,#3ccf9e);--warn:#d62f2f}
+:root{--c1:var(--p1);--c2:var(--p2);--c3:var(--p4);--c4:var(--p3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
@@ -104,6 +105,12 @@ textarea{width:100%;min-height:80px;border:2px solid var(--line);border-radius:1
 .ex .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ex .sb{width:52px;height:44px;border-radius:10px;border:2px dashed var(--gr);background:var(--bg);font-weight:700;cursor:pointer}
 .ex .sb.on{border:2px solid var(--p3);background:var(--p3);color:#fff}
+.food{display:grid;grid-template-columns:minmax(0,1fr) auto auto 44px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.addf{display:grid;grid-template-columns:minmax(0,1fr) 72px 64px auto;gap:6px;margin-top:8px}
+.addf input{height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;width:100%}
+.cook{background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.cook ol{margin:6px 0 0}
+.sched{list-style:none;margin:0;padding:0}.sched li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.sched li b{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap}.sched li.now{background:linear-gradient(90deg,color-mix(in srgb,var(--p3) 18%,transparent),transparent);border-radius:8px}
 .swap{font-size:12px;font-weight:700;color:var(--p4)}
 .meal{border-radius:16px;background:var(--card);padding:14px;margin:12px 0;border-top:8px solid var(--c)}
 .meal .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -136,66 +143,45 @@ a{color:inherit}
   <a href="#care" data-v="care"><i>Care</i>safety</a>
 </nav>
 
+<script src="../shared/food.js?v=2"></script>
+<script src="../shared/kit.js?v=2"></script>
 <script>
 {
 /* ---------- plan data ---------- */
 const DEF_EDD=null, DEF_PRE=null, DEF_H=null;
-const F={moong:{n:'Moong dal, dry',k:348,p:24},soya:{n:'Soya chunks, dry',k:345,p:52},paneer:{n:'Paneer (pasteurised)',k:265,p:18.3},tofu:{n:'Tofu, firm',k:130,p:14},curd:{n:'Curd',k:62,p:3.5},hung:{n:'Hung curd',k:100,p:9},milk:{n:'Milk, toned',k:59,p:3.1,u:'ml'},rice:{n:'Rice, raw',k:345,p:6.8},atta:{n:'Wheat atta',k:340,p:12},ragi:{n:'Ragi flour',k:328,p:7.3},toor:{n:'Toor dal, dry',k:343,p:22},chana:{n:'Chana, dry',k:364,p:19},rajma:{n:'Rajma, dry',k:333,p:22},rchana:{n:'Roasted chana',k:369,p:20},poha:{n:'Poha',k:346,p:6.6},idli:{n:'Idli, medium',k:60,p:2,per:1,u:'pc'},peanut:{n:'Peanuts',k:567,p:26},almond:{n:'Almonds',k:579,p:21},dates:{n:'Dates',k:20,p:0.2,per:1,u:'pc'},oil:{n:'Oil or ghee',k:900,p:0},veg:{n:'Vegetables',k:40,p:2},fruit:{n:'Fruit',k:55,p:1},banana:{n:'Banana, medium',k:105,p:1.3,per:1,u:'pc'},bmilk:{n:'Buttermilk',k:55,p:3,per:1,u:'glass'},egg:{n:'Egg, fully cooked',k:72,p:6.3,per:1,u:'pc'},fish:{n:'Fish, low-mercury, raw',k:110,p:19}};
-const M=[
-{id:'bf',t:'8:00 am',n:'Breakfast',c:'var(--p1)',o:{
- A:{n:'Moong pesarattu + milk',i:[['moong',50,'¼ cup + 1 tbsp dry, soaked overnight'],['veg',50,'ginger-tomato chutney'],['oil',5,'1 tsp'],['milk',200,'1 glass, boiled or packaged']],h:'If mornings bring nausea, eat 2–3 crackers or a few roasted chana before getting out of bed, then this 30 minutes later.'},
- B:{n:'Vegetable poha + curd',i:[['poha',50,'1 cup dry'],['peanut',15,'1 tbsp'],['veg',75,'peas, carrot, onion'],['oil',5,'1 tsp'],['curd',150,'¾ cup']],h:'Squeeze lemon on the poha: vitamin C helps absorb the iron.'},
- C:{n:'Idli, sambar + milk',i:[['idli',3,'3 medium'],['toor',25,'in sambar, 1 bowl'],['veg',75,'drumstick, pumpkin in sambar'],['oil',5,'1 tsp tempering'],['milk',150,'¾ glass']],h:'An easy option on low-appetite days.'},
- D:{nv:1,n:'Egg bhurji + phulka',i:[['egg',2,'2 eggs, cooked firm'],['veg',50,'onion, tomato, coriander'],['oil',5,'1 tsp'],['atta',25,'1 phulka'],['milk',150,'¾ glass']],h:'Eggs must be fully cooked: no runny yolks.'}}},
-{id:'mm',t:'11:00 am',n:'Mid-morning',c:'var(--p2)',o:{
- A:{n:'Fruit + soaked almonds',i:[['fruit',150,'guava, apple, orange or pomegranate'],['almond',15,'10–12 almonds, soaked']],h:'Wash fruit well under running water.'},
- B:{n:'Roasted chana, dates, buttermilk',i:[['rchana',25,'2½ tbsp'],['dates',2,'2 dates'],['bmilk',1,'1 glass, 300 ml']],h:'Good for iron and fibre; helps with constipation.'},
- C:{n:'Hung curd + fruit',i:[['hung',150,'¾ cup'],['fruit',100,'1 small apple or 1 cup pomegranate']],h:'Hung curd: tie 300 g curd in a cloth for 4 hours in the fridge.'}}},
-{id:'lu',t:'1:30 pm',n:'Lunch',c:'var(--p3)',o:{
- A:{n:'Rice, sambar, palak paneer, curd',i:[['rice',50,'raw ≈ 1 cup cooked'],['toor',30,'in sambar, 1 bowl'],['paneer',60,'about 8 cubes'],['veg',200,'palak + salad, washed well'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'Paneer from packaged pasteurised milk or made at home from boiled milk.'},
- B:{n:'Phulka, rajma, sabzi, curd',i:[['atta',60,'3 phulka'],['rajma',35,'dry ≈ ¾ cup cooked'],['veg',200,'sabzi + salad'],['oil',5,'1 tsp'],['curd',150,'¾ cup']],h:'Soak rajma overnight and pressure-cook well; small portions if it causes gas.'},
- C:{n:'Rice, moong dal, tofu sabzi, curd',i:[['rice',50,'raw ≈ 1 cup cooked'],['moong',35,'yellow moong dal'],['tofu',100,'half a 200 g pack'],['veg',150,'capsicum, beans'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'Moong dal is the gentlest dal on the stomach.'},
- D:{nv:1,n:'Rice, egg curry, curd',i:[['rice',50,'raw ≈ 1 cup cooked'],['egg',2,'2 hard-boiled eggs'],['toor',25,'dal'],['veg',150,'sabzi'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'Hard-boil eggs 10 minutes.'}}},
-{id:'ev',t:'5:00 pm',n:'Evening snack',c:'var(--p4)',o:{
- A:{n:'Steamed sprouts chaat + milk',i:[['moong',30,'dry, sprouted, then steamed 5 min'],['veg',50,'tomato, cucumber, lemon'],['milk',200,'1 glass']],h:'Never eat raw sprouts in pregnancy: always steam or boil them.'},
- B:{n:'Ragi malt with dates and almonds',i:[['ragi',25,'2½ tbsp'],['milk',200,'1 glass'],['dates',2,'2 dates, chopped'],['almond',10,'7–8 almonds']],h:'Ragi is rich in calcium. Sweeten with the dates, not sugar.'},
- C:{n:'Paneer tikka + fruit',i:[['paneer',60,'grilled or pan-roasted'],['veg',75,'capsicum, onion'],['fruit',100,'1 small fruit']],h:'Cook paneer until hot right through.'}}},
-{id:'di',t:'8:30 pm',n:'Dinner',c:'var(--p3)',o:{
- A:{n:'Phulka, chana curry, tofu bhurji',i:[['atta',50,'2 phulka'],['chana',30,'dry ≈ ¾ cup cooked'],['tofu',75,'⅓ pack'],['veg',150,'in curry + salad'],['oil',5,'1 tsp']],h:'Eat dinner at least 2 hours before lying down to reduce heartburn.'},
- B:{n:'Moong dal khichdi + curd',i:[['rice',40,'raw'],['moong',40,'split yellow'],['veg',150,'carrot, beans, peas'],['oil',5,'1 tsp ghee'],['curd',150,'¾ cup']],h:'The easiest dinner on tired or nauseous days.'},
- C:{n:'Ragi mudde + soppu saaru',i:[['ragi',50,'1 medium ball'],['toor',35,'in saaru'],['soya',20,'dry, in saaru'],['veg',150,'greens (soppu)'],['oil',5,'1 tsp']],h:'Greens plus ragi: iron and calcium together.'},
- D:{nv:1,n:'Phulka + fish curry',i:[['atta',50,'2 phulka'],['fish',120,'rohu, pomfret or sardine (mathi)'],['veg',150,'sabzi'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'Low-mercury fish 2–3 times a week is good. Never shark, king mackerel or swordfish.'}}},
-{id:'bt',t:'10:00 pm',n:'Bedtime',c:'var(--gr)',o:{
- A:{n:'Warm milk',i:[['milk',200,'1 glass, warm']],h:'Calcium before sleep; skip if heartburn is bad.'}}}];
-const T3SNACK={n:'Third-trimester extra (from week 28)',i:[['banana',1,'1 medium'],['peanut',15,'1 tbsp']]};
-const TGT=[[1,1900,60],[2,2000,70],[3,2200,80]];
+const FD=window.FOOD,F=FD.F,WHO='W',MALA_END=FD.MALA_END;
+const TRI_X={2:{n:'Second-trimester extra (from week 14)',i:[['banana',1,'1 medium, with snack 2 or at breakfast'],['milk',150,'¾ glass']]},3:{n:'Third-trimester extra (from week 28)',i:[['banana',1,'1 medium'],['milk',200,'1 glass'],['peanut',15,'1 tbsp']]}};
+F.banana=F.banana||{n:'Banana, medium',k:105,p:1.3,per:1,u:'pc'};
+const kpI=it=>FD.kp(it[0],it[1]),kpO=o=>o.i.reduce((a,it)=>{const[x,y]=kpI(it);return[a[0]+x,a[1]+y]},[0,0]);
+const SCHED=[[480,'8:00 am','Wake, a glass of water · tea or coffee (1 cup) with 2 dates and a few almonds'],[510,'8:30 am','Walk or her home session while he is at the gym (30 min)'],[615,'10:15 am','Breakfast (same dish as his, her portion) · prenatal tablets as prescribed, not with tea or milk'],[750,'12:30 pm','Pack snack 1, snack 2 and a 1 L bottle'],[810,'1:30 pm','Office · stand up and walk 3–5 minutes every hour'],[990,'4:30 pm','Snack 1 (protein)'],[1170,'7:30 pm','Snack 2 (a proper mini-meal: dinner is late)'],[1365,'11:15 pm','Dinner, a lighter plate · sit upright or walk slowly 15 minutes after'],[1425,'11:45 pm','Fruit or warm milk if she wants it'],[1485,'12:45 am','Sleep on her side · 8 hours if the morning allows']];
+const TGT=[[1,1850,60],[2,2050,70],[3,2250,80]];
 const S={
-SA:{n:'Strength A',d:'Legs, push, glutes · about 30 minutes',c:'var(--p1)',ex:[
- {id:'march',n:'Warm-up: march on the spot + arm circles',s:1,r:'5 min',tip:'Easy pace, breathe normally.'},
- {id:'boxsq',n:'Box squat to a chair',s:3,r:'10–12',tip:'Sit back to touch the chair, stand up. Add a 4–6 kg dumbbell at the chest when it feels easy.',kg:1},
- {id:'ipush',n:'Incline push-up (hands on a table or wall)',s:3,r:'8–12',tip:'Body in one line; the higher the hands, the easier.'},
- {id:'bridge',n:'Glute bridge',s:3,r:'12',tip:'Push through the heels, squeeze glutes at the top.',sup:1,alt:'Standing band glute kickback, 12 per leg (no lying on the back from week 20)'},
- {id:'sdbp',n:'Seated dumbbell shoulder press',s:3,r:'10–12',tip:'Light: 2–4 kg each. Back supported, exhale as you press.',kg:1},
- {id:'sleg',n:'Side-lying leg raise',s:2,r:'12 per side',tip:'Lie on your side, pillow under the head; slow and controlled.'},
- {id:'pallof',n:'Standing band Pallof press',s:2,r:'10 per side',tip:'Core work that is safe in pregnancy: resist the band pulling you sideways.'}]},
-SB:{n:'Strength B',d:'Back, legs, balance · about 30 minutes',c:'var(--p2)',ex:[
- {id:'march2',n:'Warm-up: brisk walk or march',s:1,r:'5 min',tip:''},
- {id:'brow',n:'Seated cable row or band row',s:3,r:'12',tip:'Chest up, squeeze the shoulder blades. Good for posture as the bump grows.',kg:1},
- {id:'stepup',n:'Step-up to a low step, holding a rail',s:3,r:'8 per leg',tip:'Low step (15–20 cm) only; always hold on for balance.'},
- {id:'latpd',n:'Light lat pulldown',s:3,r:'10–12',tip:'Pull to the upper chest; exhale as you pull.',kg:1},
- {id:'bdog',n:'Bird-dog on hands and knees',s:2,r:'8 per side',tip:'Opposite arm and leg, hold 2 seconds, back flat.'},
- {id:'calf',n:'Standing calf raise, holding a wall',s:2,r:'15',tip:'Helps with leg cramps.'},
- {id:'wsit',n:'Wall sit',s:3,r:'20–30 s',tip:'Back flat on the wall, knees above ankles.'}]},
+SA:{n:'Strength A',d:'Legs, push, glutes · at home, about 30 minutes',c:'var(--p1)',ex:[
+ {id:'march',q:'marching on the spot warm up',n:'Warm-up: march on the spot + arm circles',s:1,r:'5 min',tip:'Easy pace, breathe normally.'},
+ {id:'boxsq',q:'chair squat pregnancy',im:'0136',imNote:'The drawing shows dumbbells; a chair and bodyweight is enough at first.',n:'Box squat to a chair',s:3,r:'10–12',tip:'Sit back to touch the chair, stand up. Add a 4–6 kg dumbbell at the chest when it feels easy.',kg:1},
+ {id:'ipush',q:'incline push up pregnancy',im:'0077',imNote:'The drawing shows a floor push-up; she keeps her hands on a table or wall.',n:'Incline push-up (hands on a table or wall)',s:3,r:'8–12',tip:'Body in one line; the higher the hands, the easier.'},
+ {id:'bridge',q:'glute bridge pregnancy',im:'0109',n:'Glute bridge',s:3,r:'12',tip:'Push through the heels, squeeze glutes at the top.',sup:1,alt:'Standing band glute kickback, 12 per leg (no lying on the back from week 20)'},
+ {id:'sdbp',q:'seated dumbbell shoulder press pregnancy',im:'0038',imNote:'The drawing shows one arm; she presses both, seated with back support.',n:'Seated dumbbell shoulder press',s:3,r:'10–12',tip:'Light: 2–4 kg each. Back supported, exhale as you press.',kg:1},
+ {id:'sleg',q:'side lying leg raise pregnancy',n:'Side-lying leg raise',s:2,r:'12 per side',tip:'Lie on your side, pillow under the head; slow and controlled.'},
+ {id:'pallof',q:'standing band pallof press',n:'Standing band Pallof press',s:2,r:'10 per side',tip:'Core work that is safe in pregnancy: resist the band pulling you sideways.'}]},
+SB:{n:'Strength B',d:'Back, legs, balance · at home, about 30 minutes',c:'var(--p2)',ex:[
+ {id:'march2',q:'brisk walk warm up',n:'Warm-up: brisk walk or march',s:1,r:'5 min',tip:''},
+ {id:'brow',q:'seated resistance band row',im:'0025',imNote:'The drawing shows a cable machine; a band around her feet or a door handle does the same job.',n:'Seated band row',s:3,r:'12',tip:'Sit tall on the floor or a chair, band around the feet or a door handle. Squeeze the shoulder blades: good for posture as the bump grows.'},
+ {id:'stepup',q:'step up exercise holding rail',im:'0137',imNote:'The drawing shows dumbbells; she holds the rail instead.',n:'Step-up on the bottom stair, holding the rail',s:3,r:'8 per leg',tip:'Low step (15–20 cm) only; always hold on for balance.'},
+ {id:'latpd',q:'resistance band pull apart',im:'0020',n:'Band pull-apart',s:3,r:'12–15',tip:'Arms straight at chest height, pull the band apart until it touches the chest; exhale as you pull.'},
+ {id:'bdog',q:'bird dog exercise pregnancy',n:'Bird-dog on hands and knees',s:2,r:'8 per side',tip:'Opposite arm and leg, hold 2 seconds, back flat.'},
+ {id:'calf',q:'standing calf raise holding wall',im:'0274',imNote:'The drawing uses a band; holding a wall with bodyweight is enough.',n:'Standing calf raise, holding a wall',s:2,r:'15',tip:'Helps with leg cramps.'},
+ {id:'wsit',q:'wall sit pregnancy',n:'Wall sit',s:3,r:'20–30 s',tip:'Back flat on the wall, knees above ankles.'}]},
 YG:{n:'Prenatal yoga & mobility',d:'Gentle stretching and breathing · 25–30 minutes',c:'var(--p3)',ex:[
- {id:'catcow',n:'Cat-cow on hands and knees',s:1,r:'10 breaths',tip:'Move with the breath; eases back pain.'},
- {id:'child',n:'Wide-knee child\'s pose',s:1,r:'5 breaths',tip:'Knees wide to make room for the belly.'},
- {id:'butter',n:'Seated butterfly (baddha konasana)',s:1,r:'1 min',tip:'Sit on a folded blanket; gently open the hips.'},
- {id:'malas',n:'Supported squat (malasana) on a block or low stool',s:3,r:'30 s',tip:'Heels down, hands together, back tall.'},
- {id:'side',n:'Standing side stretch',s:1,r:'5 breaths per side',tip:'No deep twists or back bends in pregnancy.'},
- {id:'svas',n:'Rest with breathing',s:1,r:'5 min',tip:'Lie on the side with pillows, or sit propped up.',sup:1,alt:'Side-lying rest with a pillow between the knees (from week 20)'},
- {id:'brth',n:'Slow belly breathing',s:1,r:'5 min',tip:'In 4 counts, out 6 counts. Useful practice for labour.'}]}};
+ {id:'catcow',q:'cat cow pregnancy yoga',n:'Cat-cow on hands and knees',s:1,r:'10 breaths',tip:'Move with the breath; eases back pain.'},
+ {id:'child',q:'wide knee child pose pregnancy',n:'Wide-knee child\'s pose',s:1,r:'5 breaths',tip:'Knees wide to make room for the belly.'},
+ {id:'butter',q:'butterfly pose pregnancy',n:'Seated butterfly (baddha konasana)',s:1,r:'1 min',tip:'Sit on a folded blanket; gently open the hips.'},
+ {id:'malas',q:'supported malasana pregnancy',n:'Supported squat (malasana) on a block or low stool',s:3,r:'30 s',tip:'Heels down, hands together, back tall.'},
+ {id:'side',q:'standing side stretch pregnancy',n:'Standing side stretch',s:1,r:'5 breaths per side',tip:'No deep twists or back bends in pregnancy.'},
+ {id:'svas',q:'side lying relaxation pregnancy',n:'Rest with breathing',s:1,r:'5 min',tip:'Lie on the side with pillows, or sit propped up.',sup:1,alt:'Side-lying rest with a pillow between the knees (from week 20)'},
+ {id:'brth',q:'prenatal belly breathing',n:'Slow belly breathing',s:1,r:'5 min',tip:'In 4 counts, out 6 counts. Useful practice for labour.'}]}};
 const WK=['WALK','SA','WALK','YG','SB','WALK','WALK'];
-const WKTXT=['Walk 30 min (together)','Strength A','Walk 30 min','Prenatal yoga & mobility','Strength B','Walk 30 min','Walk 30–40 min + stretching'];
+const WKTXT=['Walk 30 min (together, Sunday)','Strength A','Walk 30 min','Prenatal yoga & mobility','Strength B','Walk 30 min','Walk 30–40 min + stretching'];
 const baseScans=()=>(Array.isArray(META.base)?META.base:[]).filter(s=>s&&okDate(String(s.d))).map(s=>({d:String(s.d),w:num(s.w),bf:num(s.bf),fm:num(s.fm),smm:num(s.smm),whr:num(s.whr)})).sort((a,b)=>a.d<b.d?-1:1);
 const CHECKS=[['clear','Doctor has cleared her for exercise','now'],['nt','NT scan + first-trimester screening','11–14 wk'],['anom','Anomaly scan (level II / TIFFA)','18–22 wk'],['gtt','Glucose tolerance test (sugar screening)','24–28 wk'],['vacc','Tetanus/Tdap vaccine as the doctor advises','as advised'],['growth','Growth scan if the doctor orders one','28–32 wk'],['bag','Hospital bag packed','by 34 wk'],['wk36','36-week check and birth plan talk','36 wk']];
 const SYM=['Nausea','Heartburn','Back pain','Swelling','Headache','Cramps','Constipation','Tired','Good day'];
@@ -242,15 +228,18 @@ function save(d){const key='log/'+d;dirty[key]=(dirty[key]||0)+1;clearTimeout(ti
 function saveMeta(){write('meta/setup',JSON.parse(JSON.stringify(META)))}
 
 /* ---------- calculations ---------- */
-const itemKP=([k,q])=>{const f=F[k],per=f.per||100;return [f.k*q/per,f.p*q/per]};
-const optKP=o=>o.i.reduce((a,it)=>{const[k,p]=itemKP(it);return[a[0]+k,a[1]+p]},[0,0]);
-const avail=m=>Object.keys(m.o).filter(L=>!m.o[L].nv||META.nv);
-function defOpt(m,d){const a=avail(m).filter(L=>!m.o[L].nv);const i=((diffD('2026-12-07',d)%a.length)+a.length)%a.length;return a[i]}
-function chosen(m,d){const c=((LOG[d]||{}).meals||{})[m.id];return c&&m.o[c.o]&&(!m.o[c.o].nv||META.nv)?c.o:defOpt(m,d)}
+const showNV=()=>!!META.nv;
+const avail=(slot,d)=>FD.opts(slot,d,false).filter(L=>!FD.R[slot][L].nv||showNV());
+function chosen(slot,d){const c=((LOG[d]||{}).meals||{})[slot],o=c&&FD.R[slot][c.o];return o&&(!o.nv||(showNV()&&d>MALA_END))?c.o:FD.defOpt(slot,d)}
+const foods=d=>{const x=LOG[d]||{};return Array.isArray(x.food)?x.food.filter(f=>f&&typeof f==='object'):[]};
 function totals(d){
   const x=LOG[d]||{},ms=x.meals||{};let k=0,p=0,n=0;
-  for(const m of M){const c=ms[m.id];if(c&&c.e&&m.o[c.o]){const[a,b]=optKP(m.o[c.o]);k+=a;p+=b;n++}}
-  if(x.t3){const[a,b]=optKP(T3SNACK);k+=a;p+=b}
+  for(const sl of FD.SLOTS){const c=ms[sl.id],o=c&&c.e&&FD.R[sl.id][c.o];if(o){const[a,b]=FD.totalFor(o,WHO);k+=a;p+=b;n++}}
+  const ex=(o,on)=>{if(on){const[a,b]=FD.totalFor(o,WHO);k+=a;p+=b}};
+  ex(FD.EXTRA.pre.W,x.pre);ex(FD.EXTRA.night.W,x.late);
+  if(x.trx&&TRI_X[tri(d)]){const[a,b]=kpO(TRI_X[tri(d)]);k+=a;p+=b}
+  if(x.t3){const[a,b]=kpO(TRI_X[3]);k+=a;p+=b}
+  for(const f of foods(d)){k+=num(f.k)||0;p+=num(f.p)||0}
   k+=num(x.xk)||0;p+=num(x.xp)||0;return{k,p,n};
 }
 const moved=d=>{const x=LOG[d]||{};return !!(x.wo&&x.wo.d)||(num(x.walk)||0)>=30};
@@ -260,7 +249,7 @@ function chk(d){
    {k:'tab',l:'Prenatal tablets as prescribed',d:!!x.tabs,c:'var(--p1)'},
    {k:'mv',l:'30 minutes of movement',d:moved(d),s:(x.wo&&x.wo.d?'Session done':'Walk: '+(num(x.walk)||0)+' min'),c:'var(--p2)'},
    {k:'kg',l:'Pelvic floor: 3 rounds of 10',d:!!x.kegel,c:'var(--p3)'},
-   {k:'ml',l:'5 of 6 meals on plan',d:t.n>=5,s:t.n+' of 6 ticked in Eat',c:'var(--p4)'},
+   {k:'ml',l:'All 4 meals on plan',d:t.n>=4,s:t.n+' of 4 ticked in Eat',c:'var(--p4)'},
    {k:'pr',l:'Protein '+T[2]+' g or more',d:t.p>=T[2],s:Math.round(t.p)+' g so far',c:'var(--p1)'},
    {k:'wa',l:'2.5 litres of water',d:(num(x.water)||0)>=2.5,c:'var(--p2)'},
    {k:'sl',l:'8 hours of sleep',d:(num(x.sleep)||0)>=8,c:'var(--p3)'},
@@ -311,6 +300,7 @@ function vToday(){
   </section>
   <section class="card">
     <div class="ck"><span></span><div><div class="l">Weekly weigh-in</div><div class="s">Once a week, same day, morning, after the toilet${lastW?' · last '+f1(lastW.w)+' kg on '+fmtD(lastW.d,{day:'numeric',month:'short'}):''}</div></div><input class="num" type="number" inputmode="decimal" step="0.1" placeholder="kg" data-f="w" value="${num(x.w)??''}" aria-label="Weight in kg"></div>
+    <div class="ck"><span></span><div><div class="l">Steps (optional)</div><div class="s">From the phone's Health app (iPhone) or Google Fit (Android) at night</div></div><input class="num" type="number" inputmode="numeric" step="500" placeholder="steps" data-f="steps" value="${num(x.steps)??''}" aria-label="Steps"></div>
     <div class="ck"><span></span><div><div class="l">Blood pressure</div><div class="s">Only if there is a home monitor or the doctor asked</div></div><div style="display:flex;gap:6px"><input class="num" style="width:72px" type="number" inputmode="numeric" placeholder="upper" data-f="sys" value="${num(x.sys)??''}" aria-label="Systolic"><input class="num" style="width:72px" type="number" inputmode="numeric" placeholder="lower" data-f="dia" value="${num(x.dia)??''}" aria-label="Diastolic"></div></div>
     ${w>=28?`<div class="ck${x.kick?' done':''}" style="--c:var(--p4)"><span class="dot"></span><div><div class="l">Baby moving as usual</div><div class="s">Notice movements each day; less than usual means call the doctor</div></div>${tog('kick',x.kick)}</div>`:''}
   </section>
@@ -319,6 +309,8 @@ function vToday(){
   <div class="chips">${SYM.map(s=>`<button class="chip ${sym.includes(s)?'on':''}" data-a="sym" data-s="${s}">${s}</button>`).join('')}</div>
   ${sym.includes('Headache')&&sym.includes('Swelling')?`<div class="alert"><b>Headache with swelling</b> can be a sign of high blood pressure in pregnancy. Call the doctor today.</div>`:''}
   <textarea data-f="note" placeholder="Cravings, energy, questions for the next doctor visit">${esc(x.note||'')}</textarea>
+  <h2>Her day</h2>
+  <ul class="sched">${(()=>{const now=new Date();let m=now.getHours()*60+now.getMinutes();if(m<480)m+=1440;let cur=-1;if(D===todayS())SCHED.forEach((z,i)=>{if(z[0]<=m)cur=i});return SCHED.map((z,i)=>`<li class="${i===cur?'now':''}"><b>${z[1]}</b><span>${z[2]}</span></li>`).join('')})()}</ul>
   <h2>This week</h2>
   <p class="mute small">${days.filter(moved).length} active days · aim for 5 (150 minutes).</p>
   <div class="week">${days.map(d=>{const s=score(d);return `<button data-a="go" data-d="${d}" class="${d===D?'sel':''}"><small>${fmtD(d,{weekday:'short'})}</small><span class="m"><span style="height:${s/8*100}%"></span></span><small>${s}/8</small></button>`}).join('')}</div>
@@ -343,7 +335,7 @@ function vMove(){
   if(!sk)body=`<div class="card"><h3>${WKTXT[pd(D).getDay()]}</h3><p>Brisk enough to talk but not sing. Flat roads or a park, good shoes, water bottle. Log the minutes on Today.</p><input class="num" type="number" inputmode="numeric" step="5" placeholder="min" data-f="walk" value="${num(x.walk)??''}" aria-label="Walk minutes"></div><p class="mute small">Or pick a session if she missed one this week:</p>`;
   if(sk){const s=S[sk],st=(x.wo&&x.wo.sets)||{};
     body=`<div class="sess" style="--c:${s.c}"><h2 style="margin:0">${s.n}</h2><div class="mute">${s.d}</div></div>
-    ${s.ex.map(e=>{const swap=e.sup&&w>=20,c=st[e.id]||{},dn=num(c.n)||0;return `<div class="ex"><div class="hd"><span class="t">${swap?esc(e.alt):e.n}${swap?' <span class="swap">week 20+ swap</span>':''}</span><span class="tg">${e.s>1?e.s+' × ':''}${e.r}</span></div>${e.tip&&!swap?`<div class="tip">${e.tip}</div>`:'<div class="tip"></div>'}
+    ${s.ex.map(e=>{const swap=e.sup&&w>=20,c=st[e.id]||{},dn=num(c.n)||0;return `<div class="ex"><div class="hd"><span class="t">${swap?esc(e.alt):e.n}${swap?' <span class="swap">week 20+ swap</span>':''}</span><span class="tg">${e.s>1?e.s+' × ':''}${e.r}</span></div>${e.tip&&!swap?`<div class="tip">${e.tip}</div>`:'<div class="tip"></div>'}${swap?'':`<button class="kit-how" data-a="how" data-e="${e.id}">How to do it</button>`}
     <div class="row">${[...Array(e.s)].map((_,i)=>`<button class="sb ${i<dn?'on':''}" data-a="set" data-e="${e.id}" data-i="${i}" aria-label="Set ${i+1}">${i<dn?'✓':i+1}</button>`).join('')}${e.kg?`<input class="num" style="width:96px" type="number" inputmode="decimal" step="0.5" placeholder="kg used" data-kg="${e.id}" value="${num(c.kg)??''}" aria-label="${e.n} kg">`:''}</div></div>`}).join('')}
     <p><button class="btn ${x.wo&&x.wo.d?'done':''}" data-a="finish" style="width:100%">${x.wo&&x.wo.d?'Session done ✓ (tap to undo)':'Finish session'}</button></p>`}
   return `
@@ -351,42 +343,63 @@ function vMove(){
   <div class="small mute">Sessions count as 30 minutes; walks count their minutes.</div></section>
   ${META.clear?'':`<div class="alert"><b>First, a doctor's OK.</b> Show this plan at the next visit and tick "cleared for exercise" in Care. Until then, keep to gentle walks.</div>`}
   ${sk?chips+body:body+chips}
+  <h2>What she needs at home</h2>
+  <ul><li>A light resistance band set (loop band and a long band)</li><li>Two 2–3 kg dumbbells, or two 1 L water bottles to start</li><li>A sturdy chair without wheels, a yoga mat and a pillow</li></ul>
+  <p class="small mute">Best time: 8:30 am while he is at the gym, after her tea and a small bite. Tap a set number when it is done: a 60-second rest timer starts and beeps.</p>
   <h2>The week</h2>
   <table><tbody>${WKTXT.map((t,i)=>[i,t]).slice(1).concat([[0,WKTXT[0]]]).map(([i,t])=>`<tr><td style="width:64px"><b>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i]}</b></td><td>${t}</td></tr>`).join('')}</tbody></table>
   <h2>Exercise rules in pregnancy</h2>
   <ol><li>Talk test: she should be able to talk in full sentences while exercising.</li><li>Breathe out on the effort; never hold the breath while lifting.</li><li>Light weights only, stopping each set with 3 or more reps left.</li><li>From week 20, nothing flat on the back for long; the app swaps those exercises automatically.</li><li>No contact sports, jumping, falls risk (cycling outdoors, skating), hot yoga or exercise in midday heat.</li><li>No crunches or sit-ups; use the Pallof press and bird-dog for the core.</li><li>Drink water before, during and after; stop if dizzy, breathless before effort, or in any pain.</li><li>New to exercise? Start with 10–15-minute walks and build up by 5 minutes a week.</li></ol>`;
 }
 
+function mealTable(o){
+  const its=FD.itemsFor(o,WHO),[k,p]=FD.totalFor(o,WHO);
+  return `<table><thead><tr><th>Food</th><th>Amount</th><th class="n">Protein</th><th class="n">kcal</th></tr></thead><tbody>${its.map(it=>{const[a,b]=FD.kp(it.k,it.q);return `<tr><td>${F[it.k].n}</td><td>${FD.amt(it.k,it.q)}<span class="h">${esc([FD.hh(it.k,it.q),it.note].filter(Boolean).join(' · '))}</span></td><td class="n">${f1(b)} g</td><td class="n">${Math.round(a)}</td></tr>`}).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">${f1(p)} g</td><td class="n">${Math.round(k)}</td></tr></tfoot></table>`;
+}
+function cookBox(o,cooked){
+  const c=FD.cookBoth(o);
+  return `<details class="cook"${cooked?'':' open'}><summary><b>${cooked?'How to cook, for both of you':'How to pack'}</b></summary>
+  ${cooked?`<div class="scroll"><table><thead><tr><th>Food</th><th class="n">Him</th><th class="n">Her</th><th class="n">Cook</th></tr></thead><tbody>${c.map(r=>`<tr><td>${F[r.k].n}</td><td class="n">${r.R?FD.amt(r.k,r.R):'—'}</td><td class="n">${r.W?FD.amt(r.k,r.W):'—'}</td><td class="n"><b>${FD.amt(r.k,r.t)}</b></td></tr>`).join('')}</tbody></table></div>`:''}
+  <ol>${o.s.map(z=>`<li>${esc(z)}</li>`).join('')}</ol>${D<=MALA_END&&cooked?'<p class="small mute" style="margin:4px 0 0">Until 6 Jan the house cooks without onion or garlic (his mala); ginger, hing and curry leaves carry the flavour.</p>':''}</details>`;
+}
 function vEat(){
-  const x=LOG[D]||{},t=totals(D),ms=x.meals||{},T=tgt(D);
+  const x=LOG[D]||{},t=totals(D),ms=x.meals||{},T=tgt(D),fl=foods(D),tr=tri(D);
   const bar=(lab,v,max,c,unit)=>`<div class="mrow"><span>${lab}</span><span>${Math.round(v).toLocaleString('en-IN')} / ${max.toLocaleString('en-IN')} ${unit}</span></div><div class="meter" style="--c:${c}"><span style="width:${Math.min(100,v/max*100)}%"></span></div>`;
-  const amt=([k,q])=>{const u=F[k].u||'g';return u==='pc'?q+' pc':u==='glass'?q+' glass':q+' '+u};
-  const tbl=o=>{const[k,p]=optKP(o);return `<table><thead><tr><th>Food</th><th>Amount</th><th class="n">Protein</th><th class="n">kcal</th></tr></thead><tbody>${o.i.map(it=>{const[a,b]=itemKP(it);return `<tr><td>${F[it[0]].n}</td><td>${amt(it)}<span class="h">${it[2]}</span></td><td class="n">${f1(b)} g</td><td class="n">${Math.round(a)}</td></tr>`}).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">${f1(p)} g</td><td class="n">${Math.round(k)}</td></tr></tfoot></table>`};
+  const ext=(f,o,its,extra)=>{const[k,p]=its?kpO(o):FD.totalFor(o,WHO);const list=its?o.i.map(i=>FD.amt(i[0],i[1])+' '+F[i[0]].n.toLowerCase()):FD.itemsFor(o,WHO).map(i=>FD.amt(i.k,i.q)+' '+F[i.k].n.toLowerCase());return `<div class="ck${x[f]?' done':''}" style="--c:var(--p2)"><span class="dot"></span><div><div class="l">${esc(o.n)}</div><div class="s">${list.join(' + ')} · ${f1(p)} g protein · ${Math.round(k)} kcal${extra||''}</div></div>${tog(f,x[f])}</div>`};
   return `
   <section class="card">
-    <h3>${fmtD(D)} · trimester ${tri(D)} targets</h3>
+    <h3>${fmtD(D)} · trimester ${tr} targets</h3>
     ${bar('Calories',t.k,T[1],'var(--p2)','kcal')}
     ${bar('Protein',t.p,T[2],'var(--p3)','g')}
-    <div class="small mute">Pregnancy is not a time to diet. ${tri(D)===1?'No extra calories needed until week 14.':tri(D)===2?'About 200–350 kcal more than before pregnancy.':'About 350–450 kcal more than before pregnancy.'} The weight-gain range on Progress tells you if this needs adjusting.</div>
+    <div class="small mute">Pregnancy is not a time to diet. ${tr===1?'No extra calories needed until week 14.':tr===2?'About 300 kcal more than before pregnancy: the trimester extra below covers it.':'About 450 kcal more than before pregnancy: the trimester extra below covers most of it.'} The weight-gain range on Progress shows if this needs adjusting.</div>
   </section>
-  <button class="chip ${META.nv?'on':''}" data-a="nv">${META.nv?'Showing egg and fish options':'Show egg and fish options'}</button>
-  <p class="small mute">Values are approximate (Indian food tables and USDA). Packaged foods vary; check labels. Small, frequent meals help with nausea and heartburn.</p>
-  ${M.map(m=>{const L=chosen(m,D),o=m.o[L],eaten=ms[m.id]&&ms[m.id].e&&ms[m.id].o===L;const av=avail(m);
-   return `<section class="meal" style="--c:${m.c}"><div class="hd"><h3>${m.n}</h3><span class="tm">${m.t}</span></div>
-   ${av.length>1?`<div class="chips">${av.map(K=>`<button class="chip ${K===L?'on':''}" data-a="opt" data-m="${m.id}" data-o="${K}">${K}${m.o[K].nv?' · egg/fish':''}</button>`).join('')}</div>`:''}
-   <b>${esc(o.n)}</b>${tbl(o)}<div class="prep">${o.h}</div>
-   <button class="btn ${eaten?'done':''}" data-a="eat" data-m="${m.id}" data-o="${L}">${eaten?'Eaten ✓':'Mark eaten'}</button></section>`}).join('')}
-  ${tri(D)===3?`<section class="meal" style="--c:var(--p2)"><div class="hd"><h3>${T3SNACK.n}</h3></div>${tbl(T3SNACK)}<button class="btn ${x.t3?'done':''}" data-a="tog" data-f="t3">${x.t3?'Eaten ✓':'Mark eaten'}</button></section>`:''}
-  <section class="card"><div class="ck" style="--c:var(--mute)"><span></span><div><div class="l">Anything else</div><div class="s">Sweets, a restaurant meal, prasadam: log honest estimates</div></div><div style="display:flex;gap:6px"><input class="num" style="width:76px" type="number" inputmode="numeric" placeholder="kcal" data-f="xk" value="${num(x.xk)??''}" aria-label="Extra kcal"><input class="num" style="width:70px" type="number" inputmode="numeric" placeholder="g prot" data-f="xp" value="${num(x.xp)??''}" aria-label="Extra protein"></div></div></section>
+  <p class="small mute">The same dishes he eats, in her portions. Open "How to cook" for both portions and the total to cook. Values are approximate; packaged foods vary.</p>
+  <button class="chip ${META.nv?'on':''}" data-a="nv">${META.nv?'Egg options on (from 7 Jan)':'Show egg options (from 7 Jan)'}</button>
+  <section class="card">${ext('pre',FD.EXTRA.pre.W,0,' · before the walk, not on an empty stomach')}${TRI_X[tr]?ext('trx',TRI_X[tr],1):''}</section>
+  ${FD.SLOTS.map(sl=>{const L=chosen(sl.id,D),o=FD.R[sl.id][L],c=ms[sl.id],eaten=c&&c.e&&c.o===L;const av=avail(sl.id,D);
+   return `<section class="meal" style="--c:${sl.c}"><div class="hd"><h3>${sl.n.replace(' after gym','')}</h3><span class="tm">${sl.t}</span></div>
+   ${av.length>1?`<div class="chips">${av.map(K=>`<button class="chip ${K===L?'on':''}" data-a="opt" data-m="${sl.id}" data-o="${K}">${K}${FD.R[sl.id][K].nv?' · egg':''}</button>`).join('')}</div>`:''}
+   <b>${esc(o.n)}</b>${mealTable(o)}${cookBox(o,sl.cook)}
+   <button class="btn ${eaten?'done':''}" data-a="eat" data-m="${sl.id}" data-o="${L}">${eaten?'Eaten ✓':'Mark eaten'}</button></section>`}).join('')}
+  <section class="card">${ext('late',FD.EXTRA.night.W)}</section>
+  <section class="card"><h3>Ate something else?</h3><p class="small mute" style="margin:0">Log it with an honest estimate, or tap <b>Ask Claude</b> and just say what she ate.</p>
+   ${fl.map((f,i)=>`<div class="food"><span>${esc(f.n)}</span><span class="mute">${Math.round(num(f.k)||0)} kcal</span><span class="mute">${f1(num(f.p)||0)} g</span><button class="chip" data-a="delfood" data-i="${i}" aria-label="Remove ${esc(f.n)}">✕</button></div>`).join('')}
+   ${(num(x.xk)||num(x.xp))?`<div class="food"><span>Earlier extra</span><span class="mute">${num(x.xk)||0} kcal</span><span class="mute">${num(x.xp)||0} g</span><span></span></div>`:''}
+   <div class="addf"><input id="fn" placeholder="e.g. 1 plate pani puri" aria-label="Food name"><input id="fk" type="number" inputmode="numeric" placeholder="kcal" aria-label="Calories"><input id="fp" type="number" inputmode="numeric" placeholder="g prot" aria-label="Protein grams"><button class="btn" data-a="addfood">Add</button></div></section>
+  <h2>Her day, made easier</h2>
+  <ul><li>Dinner is at 11:15 pm, so snack 2 at 7:30 pm is a real mini-meal, not just fruit. Hunger and nausea both get worse with long gaps.</li><li>Late dinner and heartburn: a smaller plate, less oil and chilli at night, sit upright or walk slowly 15 minutes after, and sleep with the head slightly raised.</li><li>No green tea for her; 1 cup of tea or coffee in the morning keeps caffeine well under 200 mg.</li><li>Prenatal tablets with water or lemon water, never with tea, coffee or milk. Iron and calcium tablets 2 hours apart.</li></ul>
   <h2>Food safety in pregnancy</h2>
-  <ul><li><b>Avoid:</b> raw sprouts (always steam them), raw or runny eggs, unpasteurised milk or paneer, raw or undercooked meat and fish, alcohol in any amount.</li><li><b>Fish:</b> low-mercury only (sardine/mathi, rohu, pomfret, catla). Never shark, swordfish or king mackerel.</li><li><b>Caffeine:</b> under 200 mg a day, about 1 cup of filter coffee or 2 cups of tea.</li><li><b>Wash</b> fruit, vegetables and salad leaves well; eat outside food only when it is freshly cooked and hot.</li><li><b>Raw papaya</b> is traditionally avoided in pregnancy; keep to other fruits.</li><li><b>Tablets:</b> take iron with water or lemon juice, not with tea, coffee or milk; keep iron and calcium tablets 2 hours apart. Follow the doctor's doses.</li><li><b>Protein powder</b> only if her doctor approves; this plan gets the protein from food.</li><li><b>Nausea:</b> dry snack on waking, small meals every 2–3 hours, ginger tea. <b>Heartburn:</b> smaller dinners, no lying down for 2 hours after eating.</li></ul>
-  <details><summary>Weekly shopping list</summary>${shop()}</details>`;
+  <ul><li><b>Avoid:</b> raw sprouts (always steam them), raw or runny eggs, unpasteurised milk or paneer, raw or undercooked meat and fish, alcohol in any amount.</li><li><b>Chicken:</b> kept out of her plan by choice; eggs (fully cooked) are optional from 7 Jan.</li><li><b>Wash</b> fruit, vegetables and salad leaves well; eat outside food only when freshly cooked and hot.</li><li><b>Raw papaya</b> is traditionally avoided; ripe papaya in small amounts is commonly eaten, but ask her doctor if unsure.</li><li><b>Protein powder</b> only if her doctor approves; this plan gets her protein from food.</li><li><b>Nausea:</b> dry snack on waking, small meals, ginger tea.</li></ul>
+  <details><summary>Weekly shopping list (for both of you)</summary>${shop()}</details>`;
 }
 function shop(){
-  const tot={};const add=(k,q)=>tot[k]=(tot[k]||0)+q;
-  for(let i=0;i<7;i++){const d=addD(wkStart(D),i);for(const m of M){m.o[defOpt(m,d)].i.forEach(([k,q])=>add(k,q))}}
-  const hung=tot.hung||0;delete tot.hung;tot.curd=(tot.curd||0)+hung*2;
-  return `<p class="small mute">For this week with the default rotation. Round up to pack sizes.</p><table><tbody>${Object.keys(tot).map(k=>{const f=F[k],q=tot[k];const a=f.u==='pc'?Math.ceil(q)+' pc':f.u==='glass'?Math.ceil(q)+' glasses':f.u==='ml'?(Math.ceil(q/250)/4)+' L':(Math.ceil(q/50)*50)+' g';return `<tr><td>${f.n}${k==='curd'?' (includes curd to hang)':''}</td><td class="n">${a}</td></tr>`}).join('')}</tbody></table>`;
+  const tot={};const add=(k,q)=>{if(q)tot[k]=(tot[k]||0)+q};
+  for(let i=0;i<7;i++){const d=addD(wkStart(D),i);for(const sl of FD.SLOTS){const o=FD.R[sl.id][FD.defOpt(sl.id,d)];o.i.forEach(it=>add(it[0],it[1]+it[2]))}
+    [FD.EXTRA.pre.R,FD.EXTRA.pre.W,FD.EXTRA.whey,FD.EXTRA.night.W].forEach(o=>o.i.forEach(it=>add(it[0],it[1]+it[2])))}
+  if(tot.chai2){tot.chai=(tot.chai||0)+tot.chai2;delete tot.chai2}
+  const hung=tot.hung||0;delete tot.hung;if(hung)tot.curd=(tot.curd||0)+hung*2;
+  const rows=Object.keys(tot).map(k=>{const f=F[k],q=tot[k];let a;if(f.u==='pc')a=Math.ceil(q)+' pc';else if(f.u==='glass')a=Math.ceil(q)+' glasses';else if(f.u==='cup')a=Math.ceil(q)+' cups';else if(k==='whey')a=Math.round(q/30)+' scoops (his)';else if(f.u==='ml')a=(Math.ceil(q/250)*0.25).toFixed(2).replace(/\.?0+$/,'')+' L';else a=(Math.ceil(q/50)*50)+' g';return `<tr><td>${f.n}${k==='curd'&&hung?' (includes curd to hang)':''}</td><td class="n">${a}</td></tr>`}).join('');
+  return `<p class="small mute">This week's default rotation, both portions together. Round up to pack sizes.</p><table><tbody>${rows}</tbody></table>`;
 }
 
 function vProgress(){
@@ -508,7 +521,11 @@ document.addEventListener('click',e=>{
   else if(a==='wat'){const v=Math.max(0,Math.min(6,(num(x().water)||0)+(+b.dataset.v)));x().water=v;save(D);$('wat').textContent=v.toFixed(2).replace(/0$/,'')+' L';refreshToday()}
   else if(a==='sym'){const s=b.dataset.s,arr=Array.isArray(x().sym)?x().sym.slice():[];const i=arr.indexOf(s);if(i>=0)arr.splice(i,1);else arr.push(s);x().sym=arr;save(D);render()}
   else if(a==='pick'){const w=x().wo=x().wo||{};w.s=b.dataset.s;save(D);render()}
-  else if(a==='set'){const w=x().wo=x().wo||{s:sessOf(D)};w.s=w.s||sessOf(D);w.sets=w.sets||{};const c=w.sets[b.dataset.e]=w.sets[b.dataset.e]||{};const i=+b.dataset.i;c.n=(num(c.n)||0)===i+1?i:i+1;save(D);render()}
+  else if(a==='set'){const w=x().wo=x().wo||{s:sessOf(D)};w.s=w.s||sessOf(D);w.sets=w.sets||{};const c=w.sets[b.dataset.e]=w.sets[b.dataset.e]||{};const i=+b.dataset.i,was=num(c.n)||0;c.n=was===i+1?i:i+1;save(D);render();
+    if(c.n>was){const f=findEx(b.dataset.e);if(f&&f.key!=='YG'){const{s:ss,e:ee,idx}=f,last=c.n>=ee.s,nx=ss.ex[idx+1];if(!(last&&!nx))Kit.start(60,'Rest after '+ee.n+' · set '+c.n,last?'Next: '+nx.n:'Next: set '+(c.n+1));else Kit.unlock()}}}
+  else if(a==='how'){const f=findEx(b.dataset.e);if(f)Kit.demo(f.e)}
+  else if(a==='addfood'){const n=$('fn').value.trim().slice(0,60),k=num($('fk').value),p=num($('fp').value);if(!n||k==null){$('fn').focus();return}const y=x();y.food=Array.isArray(y.food)?y.food:[];y.food.push({n,k:Math.max(0,Math.min(3000,k)),p:Math.max(0,Math.min(200,p||0))});save(D);render()}
+  else if(a==='delfood'){const y=x();if(Array.isArray(y.food)){y.food.splice(+b.dataset.i,1);save(D);render()}}
   else if(a==='finish'){const w=x().wo=x().wo||{};w.s=w.s||sessOf(D);w.d=!w.d;save(D);render()}
   else if(a==='opt'){const ms=x().meals=x().meals||{};const m=b.dataset.m;ms[m]={o:b.dataset.o,e:!!(ms[m]&&ms[m].e)};save(D);render()}
   else if(a==='eat'){const ms=x().meals=x().meals||{};const m=b.dataset.m,c=ms[m];ms[m]={o:b.dataset.o,e:!(c&&c.e&&c.o===b.dataset.o)};save(D);render()}
@@ -524,7 +541,51 @@ document.addEventListener('click',e=>{
     if(j.setup&&typeof j.setup==='object'){META=Object.assign({},j.setup,META);n++}
     localSave();msg.textContent='Loaded.';render()}catch(err){msg.textContent='That text is not a valid code. Copy it again in full.'}}
 });
+function findEx(id){for(const k of Object.keys(S)){const i=S[k].ex.findIndex(e=>e.id===id);if(i>=0)return{key:k,s:S[k],e:S[k].ex[i],idx:i}}return null}
 window.addEventListener('hashchange',route);
+
+/* ---------- Ask Claude ---------- */
+function aiApply(p,dry){
+  const ch=Array.isArray(p&&p.changes)?p.changes:(p&&p.date?[p]:[]);const out=[];
+  const NUMK={w:[30,200],steps:[0,60000],water:[0,6],sleep:[0,16],walk:[0,300],sys:[60,250],dia:[30,160]};
+  const BOOL=['tabs','kegel','fv','pre','late','trx','kick'];
+  for(const c of ch.slice(0,14)){
+    const d=String(c&&c.date||'');if(!okDate(d))continue;const parts=[],y=dry?null:day(d);
+    const st=c.set&&typeof c.set==='object'?c.set:{};
+    for(const k of Object.keys(st)){const v=st[k];
+      if(NUMK[k]){const n=num(v);if(n!=null&&n>=NUMK[k][0]&&n<=NUMK[k][1]){parts.push(({w:'weight '+n+' kg',steps:n+' steps',water:n+' L water',sleep:n+' h sleep',gt:n+' green tea',walk:n+' min walk',waist:'waist '+n+' cm',sys:'BP upper '+n,dia:'BP lower '+n})[k]||k+' '+n);if(y)y[k]=n}}
+      else if(BOOL.includes(k)&&typeof v==='boolean'){parts.push(k+(v?' ✓':' off'));if(y)y[k]=v}
+      else if(k==='sym'&&Array.isArray(v)){const ok=v.filter(z=>SYM.includes(z));if(ok.length){parts.push('feeling: '+ok.join(', '));if(y)y.sym=ok}}
+      else if(k==='note'&&typeof v==='string'&&v.trim()){parts.push('note added');if(y)y.note=((y.note?y.note+'\n':'')+v.trim()).slice(0,2000)}}
+    const ml=c.meals&&typeof c.meals==='object'?c.meals:{};
+    for(const sl of Object.keys(ml)){const m=ml[sl];if(!FD.R[sl]||!m||!FD.R[sl][m.o])continue;parts.push(FD.SLOTS.find(z=>z.id===sl).n.replace(' after gym','')+': '+FD.R[sl][m.o].n+(m.e?' (eaten)':''));if(y){y.meals=y.meals||{};y.meals[sl]={o:m.o,e:!!m.e}}}
+    for(const f of (Array.isArray(c.addFood)?c.addFood:[]).slice(0,10)){const n=String(f&&f.n||'').trim().slice(0,60),k=num(f&&f.k),pr=num(f&&f.p)||0;if(!n||k==null||k<0||k>3000)continue;parts.push(n+' '+Math.round(k)+' kcal, '+Math.round(pr)+' g protein');if(y){y.food=Array.isArray(y.food)?y.food:[];y.food.push({n,k:Math.round(k),p:Math.round(Math.max(0,Math.min(200,pr))*10)/10})}}
+    if(parts.length){out.push(fmtD(d,{day:'numeric',month:'short'})+': '+parts.join('; '));if(!dry)save(d)}
+  }
+  return out.length?out.join(' · '):'Nothing in it matched the app.';
+}
+function aiContext(){
+  const T=todayS(),lg={};
+  for(let i=-6;i<=0;i++){const d=addD(T,i),x=LOG[d];if(!x)continue;const t=totals(d),o={};
+    ['w','steps','water','sleep','walk','sys','dia'].forEach(k=>{if(num(x[k])!=null)o[k]=num(x[k])});['tabs','kegel','fv'].forEach(k=>{if(x[k])o[k]=true});
+    if(Array.isArray(x.sym)&&x.sym.length)o.feeling=x.sym.join(',');
+    const me=Object.entries(x.meals||{}).filter(([k,v])=>FD.R[k]&&v&&v.e).map(([k,v])=>k+':'+v.o);if(me.length)o.eaten=me.join(',');
+    if(foods(d).length)o.other=foods(d).map(f=>f.n+' '+f.k+' kcal').join('; ');
+    if(x.wo&&x.wo.d)o.session=S[x.wo.s]?S[x.wo.s].n:'done';o.kcal=Math.round(t.k);o.protein=Math.round(t.p);lg[d]=o}
+  const menu=FD.SLOTS.map(sl=>sl.id+' = '+sl.n.replace(' after gym','')+' ('+sl.t+'): '+avail(sl.id,T).map(L=>L+' '+FD.R[sl.id][L].n+' '+Math.round(FD.totalFor(FD.R[sl.id][L],WHO)[0])+' kcal').join('; ')).join('\n');
+  const lw=weights().pop();
+  return `Today is ${T} (${fmtD(T,{weekday:'long'})}). Planned movement today: ${WKTXT[pd(T).getDay()]}. Weight before pregnancy ${pre()} kg, height ${ht()} cm${lw?', last weigh-in '+lw.w+' kg on '+lw.d:''}. Doctor has cleared exercise: ${META.clear?'yes':'not yet ticked'}.\nMenu options (her portions):\n${menu}\nLast 7 days:\n${JSON.stringify(lg)}`;
+}
+Kit.ai({app:'well',keyName:'well-ai-key',
+  intro:()=>`You are the helper inside a pregnancy wellness app used by Rahul's wife (Bengaluru, office 1:30–11 pm, dinner about 11:15 pm, home exercise at 8:30 am, no gym). She is ${gw(todayS())} weeks pregnant (trimester ${tri(todayS())}), due ${edd()}. Daily target about ${tgt(todayS())[1]} kcal and ${tgt(todayS())[2]} g protein. She eats the same home-cooked vegetarian dishes as her husband in her own portions; no chicken for her by choice, fully cooked eggs optional from 7 Jan 2027; until 6 Jan 2027 the home is vegetarian without onion or garlic. Stay within standard pregnancy guidance (ACOG, ICMR-NIN): no raw sprouts, runny eggs or unpasteurised dairy, caffeine under 200 mg, no supplements without her doctor. For any worrying symptom (bleeding, fluid leak, severe headache or blurred vision, severe pain, fever, less baby movement, swelling of face or hands) tell her to contact her doctor or call 108 now. Reply briefly and kindly, with Indian foods and gram amounts.`,
+  schema:`When my message means the app log should change (food eaten, a swapped meal, weight, walk minutes, steps, water, sleep, tablets, symptoms, blood pressure), end your reply with one JSON code block in exactly this shape, with only the fields that change:
+\`\`\`json
+{"app":"well","changes":[{"date":"YYYY-MM-DD","set":{"w":63.4,"walk":30,"steps":6000,"water":2.5,"sleep":8,"tabs":true,"sym":["Heartburn"],"sys":118,"dia":76,"note":"text"},"meals":{"bf":{"o":"A","e":true}},"addFood":[{"n":"1 plate pani puri","k":330,"p":6}]}]}
+\`\`\`
+Meal slots: bf, s1, s2, dn; "o" is an option letter from the menu; "e": true means eaten. Symptoms must come from: ${SYM.join(', ')}. When she ate something off-plan instead, add it with addFood (best estimate) and do not mark that slot eaten. No code block when nothing should change.`,
+  context:aiContext,describe:p=>aiApply(p,true),apply:p=>{const r=aiApply(p,false);render();return 'Saved. '+r},
+  ideas:['She had heartburn after dinner last night. What should we change?','Ate 1 plate pani puri instead of snack 1','Walked 35 minutes, 2 L water, tablets taken','What can she eat at the office that is easy to carry?'],
+  ph:'e.g. "Nauseous today, only managed toast for breakfast"'});
 
 /* ---------- start ---------- */
 mode='local';localLoad();route();

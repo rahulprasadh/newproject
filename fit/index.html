@@ -21,6 +21,7 @@
    COLOUR+TYPE: gym-floor charcoal band, white ground, Olympic plate colours (red, blue, yellow, green) code sessions and meals; Barlow Condensed + Inter
    LAYOUT: one-column app up to 760px, sticky date header, tab bar at the bottom */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--card:light-dark(#f3f3f1,#1a1c20);--line:light-dark(#e0e0dc,#2c2f35);--ink:light-dark(#16181b,#ecebe7);--mute:light-dark(#5b5f66,#9da1a9);--band:#17191c;--acc:#ff4a1c;--r:#e23b2e;--b:#2b62d9;--y:#e6a800;--g:#1f9d55;--gr:light-dark(#c6c7c3,#3b3e45);--ok:light-dark(#1f9d55,#3ccf7e)}
+:root{--c1:var(--r);--c2:var(--y);--c3:var(--b);--c4:var(--g)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
@@ -107,7 +108,15 @@ textarea{width:100%;min-height:80px;border:2px solid var(--line);border-radius:1
 .ex .last{font-size:13px}.hint{display:inline-block;font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px;margin-top:4px}
 .ss{font-size:12px;font-weight:700;color:var(--acc);text-transform:none}
 .sets{display:grid;gap:6px;margin-top:8px}
-.set{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.set{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:center}
+.set .tk{height:44px;border-radius:10px;border:2px dashed var(--gr);background:var(--bg);font-weight:700;font-size:18px;cursor:pointer;color:var(--mute)}
+.set .tk.on{border:2px solid var(--ok);background:var(--ok);color:#fff}
+.food{display:grid;grid-template-columns:minmax(0,1fr) auto auto 44px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.addf{display:grid;grid-template-columns:minmax(0,1fr) 72px 64px auto;gap:6px;margin-top:8px}
+.addf input{height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;width:100%}
+.cook{background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.cook ol{margin:6px 0 0}
+.who{font-size:12px;font-weight:700;color:var(--mute)}
 .set input{width:100%;height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;text-align:center}
 .set .k{font-size:13px;color:var(--mute);font-weight:600}
 .meal{border-radius:16px;background:var(--card);padding:14px;margin:12px 0;border-top:8px solid var(--c)}
@@ -143,79 +152,61 @@ ol,ul{padding-left:20px}li{margin:4px 0}
   <a href="#plan" data-v="plan"><i>Plan</i>rules</a>
 </nav>
 
+<script src="../shared/food.js?v=2"></script>
+<script src="../shared/kit.js?v=2"></script>
 <script>
 {
 /* ---------- plan data ---------- */
 const START='2026-12-07', MALA_END='2027-01-06';
 const TARGETS=[['2027-01-06',79.5,'6 Jan'],['2027-03-31',75.5,'31 Mar'],['2027-06-30',72,'30 Jun'],['2027-12-31',67,'Dec 2027']];
 const MILES=[['6 Jan 2027','79–80 kg','~30%','Waist down 3–4 cm, face leaner'],['31 Mar 2027','75–76 kg','~28%','Clear change in photos'],['30 Jun 2027','71–73 kg','~24–25%','Shoulders and arms show, belly much flatter'],['Late 2027','66–68 kg','~17–19%','Athletic look; device target 66.6 kg']];
-const F={moong:{n:'Moong dal, dry',k:348,p:24},besan:{n:'Besan',k:387,p:22},soya:{n:'Soya chunks, dry',k:345,p:52},paneer:{n:'Paneer',k:265,p:18.3},tofu:{n:'Tofu, firm',k:130,p:14},curd:{n:'Curd (toned milk)',k:62,p:3.5},hung:{n:'Hung curd / Greek yogurt',k:100,p:9},milk:{n:'Toned milk',k:59,p:3.1,u:'ml'},whey:{n:'Whey protein',k:400,p:80},rice:{n:'Rice, raw',k:345,p:6.8},atta:{n:'Wheat atta',k:340,p:12},ragi:{n:'Ragi flour',k:328,p:7.3},toor:{n:'Toor dal, dry',k:343,p:22},chana:{n:'Chana (kabuli or kala), dry',k:364,p:19},rajma:{n:'Rajma, dry',k:333,p:22},rchana:{n:'Roasted chana',k:369,p:20},oats:{n:'Rolled oats',k:389,p:13},oil:{n:'Oil or ghee',k:900,p:0},veg:{n:'Vegetables',k:40,p:2},fruit:{n:'Fruit',k:55,p:1},banana:{n:'Banana, medium',k:105,p:1.3,per:1,u:'pc'},bmilk:{n:'Buttermilk',k:55,p:3,per:1,u:'glass'},egg:{n:'Egg, whole',k:72,p:6.3,per:1,u:'pc'},ewhite:{n:'Egg white',k:17,p:3.6,per:1,u:'pc'},chicken:{n:'Chicken breast, raw',k:120,p:22.5},fish:{n:'Fish (seer/rohu), raw',k:105,p:19}};
-const M=[
-{id:'m1',t:'10:15 am',n:'Post-workout breakfast',c:'var(--r)',o:{
- A:{n:'Moong pesarattu + whey',i:[['moong',60,'⅓ cup dry'],['veg',50,'tomato-ginger chutney'],['oil',5,'1 tsp for all 3 dosas'],['whey',30,'1 scoop in 300 ml water']],h:'Soak moong 6–8 h the night before. Grind with ginger, 1 green chilli and salt. Makes 3 thin pesarattu.'},
- B:{n:'Besan-paneer chilla + whey',i:[['besan',40,'4 level tbsp'],['paneer',30,'grated, a small handful'],['veg',50,'tomato, capsicum, coriander'],['oil',5,'1 tsp'],['whey',30,'1 scoop in water']],h:'Whisk besan with water, salt, ajwain. Spread thin, top with paneer and vegetables. Makes 2 chillas.'},
- C:{n:'Protein oats bowl',i:[['oats',30,'⅓ cup'],['milk',200,'1 cup'],['whey',30,'1 scoop, stirred in after cooking'],['fruit',100,'1 small apple or 1 cup papaya']],h:'Cook oats in milk 3 minutes, cool 1 minute, then stir in whey so it does not clump.'},
- D:{nv:1,n:'Egg omelette + phulka',i:[['egg',2,'2 whole eggs'],['ewhite',3,'3 whites'],['veg',50,'onion, tomato, chilli'],['oil',5,'1 tsp'],['atta',25,'1 phulka'],['hung',100,'½ cup']],h:'From 7 Jan. Beat eggs with vegetables; cook on 1 tsp oil.'}}},
-{id:'m2',t:'12:45 pm',n:'Lunch at home',c:'var(--b)',o:{
- A:{n:'Rice, sambar, paneer sabzi, curd',i:[['rice',50,'raw ≈ 1 cup cooked'],['toor',30,'in sambar, 1 bowl'],['paneer',75,'about 10 cubes'],['veg',200,'sabzi + cucumber salad'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'Cook the paneer sabzi dry (bhurji or capsicum stir-fry) to keep the oil at 1 tsp.'},
- B:{n:'Phulka, rajma, tofu stir-fry, curd',i:[['atta',50,'2 phulka, no ghee'],['rajma',40,'dry ≈ 1 cup cooked'],['tofu',100,'half a 200 g pack'],['veg',200,'capsicum, beans, salad'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'Soak rajma overnight and pressure-cook 4–5 whistles. Cook a 3-day batch.'},
- C:{n:'Rice, soya curry, sambar, poriyal',i:[['rice',50,'raw ≈ 1 cup cooked'],['soya',30,'dry, ½ cup'],['toor',30,'in sambar, 1 bowl'],['veg',200,'beans or cabbage poriyal'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'Boil soya chunks 5 min, squeeze out water, then add to a tomato gravy.'},
- D:{nv:1,n:'Rice, chicken curry, curd',i:[['rice',50,'raw ≈ 1 cup cooked'],['chicken',150,'boneless, raw weight'],['veg',200,'sabzi + salad'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'From 7 Jan. Weigh chicken raw; it loses about 25% when cooked.'}}},
-{id:'m3',t:'4:30 pm',n:'Office snack',c:'var(--y)',o:{
- A:{n:'Soya chunk chaat + buttermilk',i:[['soya',40,'dry ⅔ cup, boiled and squeezed'],['veg',100,'cucumber, tomato, lemon'],['bmilk',1,'1 glass, 300 ml']],h:'Make the chaat at home; carry buttermilk in a bottle.'},
- B:{n:'Whey shake + roasted chana',i:[['whey',30,'1 scoop in water'],['rchana',30,'3 level tbsp']],h:'The quickest option for busy office days.'},
- C:{n:'Sprouts chaat + hung curd',i:[['moong',30,'dry, sprouted ≈ ¾ cup'],['veg',50,'tomato, cucumber, lemon'],['hung',150,'¾ cup']],h:'Hung curd: tie 300 g curd in a cloth for 4 h in the fridge to get about 150 g.'}}},
-{id:'m4',t:'8:00 pm',n:'Dinner (packed)',c:'var(--g)',o:{
- A:{n:'Phulka, chana curry, tofu bhurji',i:[['atta',50,'2 phulka'],['chana',40,'dry ≈ 1 cup cooked'],['tofu',100,'half a pack'],['veg',150,'in curry + salad'],['oil',5,'1 tsp']],h:'Batch-cook chana for 3 days; bhurji takes 8 minutes.'},
- B:{n:'Ragi mudde, soppu saaru with soya',i:[['ragi',50,'1 medium ball'],['toor',40,'in saaru'],['soya',25,'dry, added to saaru'],['veg',150,'greens (soppu)'],['oil',5,'1 tsp']],h:'Classic Karnataka dinner; soya chunks lift the protein.'},
- C:{n:'Moong dal khichdi + hung curd',i:[['rice',40,'raw'],['moong',50,'split yellow, dry'],['veg',150,'carrot, beans, peas'],['oil',5,'1 tsp ghee'],['hung',150,'¾ cup']],h:'1 part rice to 1.25 parts dal, 3 whistles. Easy to pack warm.'},
- D:{nv:1,n:'Phulka + fish curry',i:[['atta',50,'2 phulka'],['fish',150,'raw weight'],['veg',150,'sabzi'],['oil',5,'1 tsp'],['curd',100,'½ cup']],h:'From 7 Jan. Chicken works too at the same weight.'}}}];
-const LATE={n:'Late night, only if hungry',i:[['milk',200,'1 glass, no sugar']]};
+const FD=window.FOOD,F=FD.F,WHO='R';
 const ADDON={k:209,p:3.3};
+const PROT=110,KCAL=1800;
 const S={
 UA:{n:'Upper A',d:'Chest, back, shoulders, arms · heavy',c:'var(--r)',ex:[
- {id:'bench',n:'Bench press',s:4,r:[5,6],rest:'2–3 min',up:2.5,tip:'Feet planted, shoulder blades pinched, bar to lower chest.'},
- {id:'uhrow',n:'Underhand bent-over row',s:4,r:[6,8],rest:'2 min',up:2.5,tip:'Hinge to about 45°, pull to the belly button, no jerking.'},
- {id:'incdb',n:'Incline DB press',s:3,r:[8,10],rest:'90 s',up:2,tip:'Bench at 30°. Log the weight of one dumbbell.'},
- {id:'latpd',n:'Lat pulldown',s:3,r:[8,10],rest:'90 s',up:2.5,tip:'Pull to upper chest, elbows down and back.'},
- {id:'latr',n:'DB lateral raise',s:3,r:[12,15],rest:'60 s',up:1,tip:'Lead with the elbows, stop at shoulder height.'},
- {id:'ccurl',n:'Cable curl',s:3,r:[10,12],rest:'0 s',up:2.5,ss:1,tip:'Superset: go straight to rope pushdown.'},
- {id:'rpush',n:'Rope pushdown',s:3,r:[10,12],rest:'60 s',up:2.5,tip:'Elbows pinned, split the rope at the bottom.'}]},
+ {id:'bench',q:'barbell bench press',im:'0042',n:'Bench press',s:4,r:[5,6],rest:'2–3 min',up:2.5,tip:'Feet planted, shoulder blades pinched, bar to lower chest.'},
+ {id:'uhrow',q:'underhand barbell row',im:'0026',n:'Underhand bent-over row',s:4,r:[6,8],rest:'2 min',up:2.5,tip:'Hinge to about 45°, pull to the belly button, no jerking.'},
+ {id:'incdb',q:'incline dumbbell press',im:'0061',n:'Incline DB press',s:3,r:[8,10],rest:'90 s',up:2,tip:'Bench at 30°. Log the weight of one dumbbell.'},
+ {id:'latpd',q:'lat pulldown',im:'0095',imNote:'The drawing shows an underhand grip; use the wide overhand grip.',n:'Lat pulldown',s:3,r:[8,10],rest:'90 s',up:2.5,tip:'Pull to upper chest, elbows down and back.'},
+ {id:'latr',q:'dumbbell lateral raise',im:'0018',n:'DB lateral raise',s:3,r:[12,15],rest:'60 s',up:1,tip:'Lead with the elbows, stop at shoulder height.'},
+ {id:'ccurl',q:'cable bicep curl',im:'0212',n:'Cable curl',s:3,r:[10,12],rest:'0 s',up:2.5,ss:1,tip:'Superset: go straight to rope pushdown.'},
+ {id:'rpush',q:'rope tricep pushdown',im:'0206',n:'Rope pushdown',s:3,r:[10,12],rest:'60 s',up:2.5,tip:'Elbows pinned, split the rope at the bottom.'}]},
 LA:{n:'Lower A',d:'Squat focus · heavy',c:'var(--b)',ex:[
- {id:'squat',n:'Barbell squat',s:4,r:[5,6],rest:'2–3 min',up:5,tip:'Brace hard, hips just below knees, knees track over toes.'},
- {id:'rdl',n:'Romanian deadlift',s:3,r:[8,8],rest:'2 min',up:5,tip:'Soft knees, push hips back, bar close to the legs.'},
- {id:'lpress',n:'Leg press',s:3,r:[10,12],rest:'90 s',up:10,tip:'Full depth without the lower back lifting off the pad.'},
- {id:'lcurl',n:'Leg curl',s:3,r:[10,12],rest:'60 s',up:2.5,tip:'Slow on the way down, 2 seconds.'},
- {id:'scalf',n:'Standing calf raise',s:3,r:[12,15],rest:'60 s',up:5,tip:'Pause 1 second at the top and at the stretch.'},
- {id:'hlr',n:'Hanging leg raise',s:3,r:[10,12],rest:'60 s',up:0,tip:'No swinging. Bent knees are fine at first.'}]},
+ {id:'squat',q:'barbell back squat',im:'0122',n:'Barbell squat',s:4,r:[5,6],rest:'2–3 min',up:5,tip:'Brace hard, hips just below knees, knees track over toes.'},
+ {id:'rdl',q:'romanian deadlift',im:'0118',n:'Romanian deadlift',s:3,r:[8,8],rest:'2 min',up:5,tip:'Soft knees, push hips back, bar close to the legs.'},
+ {id:'lpress',q:'leg press',im:'0127',n:'Leg press',s:3,r:[10,12],rest:'90 s',up:10,tip:'Full depth without the lower back lifting off the pad.'},
+ {id:'lcurl',q:'lying leg curl',im:'0117',n:'Leg curl',s:3,r:[10,12],rest:'60 s',up:2.5,tip:'Slow on the way down, 2 seconds.'},
+ {id:'scalf',q:'standing calf raise machine',im:'0282',n:'Standing calf raise',s:3,r:[12,15],rest:'60 s',up:5,tip:'Pause 1 second at the top and at the stretch.'},
+ {id:'hlr',q:'hanging knee raise',n:'Hanging leg raise',s:3,r:[10,12],rest:'60 s',up:0,tip:'No swinging. Bent knees are fine at first.'}]},
 UB:{n:'Upper B',d:'Shoulders, back, chest, arms',c:'var(--y)',ex:[
- {id:'mil',n:'Military press',s:4,r:[6,8],rest:'2 min',up:2.5,tip:'Squeeze glutes, press straight up, head through at the top.'},
- {id:'pull',n:'Pull-ups',s:4,r:[5,8],rest:'2 min',up:0,tip:'Use a band or the assisted machine until you get 5 clean reps. Log 0 kg for bodyweight.'},
- {id:'flatdb',n:'Flat DB press',s:3,r:[8,10],rest:'90 s',up:2,tip:'Log the weight of one dumbbell.'},
- {id:'srow',n:'Seated cable row',s:3,r:[10,12],rest:'90 s',up:2.5,tip:'Chest up, pull to the stomach, squeeze shoulder blades.'},
- {id:'rdelt',n:'Bent-over DB raise',s:3,r:[15,15],rest:'60 s',up:1,tip:'Light weight, thumbs slightly down, feel the rear shoulder.'},
- {id:'hammer',n:'Hammer curl',s:3,r:[10,12],rest:'0 s',up:1,ss:1,tip:'Superset: go straight to overhead extension.'},
- {id:'ohext',n:'Overhead DB extension',s:3,r:[10,12],rest:'60 s',up:2,tip:'Elbows point forward, full stretch behind the head.'}]},
+ {id:'mil',q:'standing barbell overhead press',im:'0004',imNote:'The drawing shows it seated; standing is fine, glutes squeezed.',n:'Military press',s:4,r:[6,8],rest:'2 min',up:2.5,tip:'Squeeze glutes, press straight up, head through at the top.'},
+ {id:'pull',q:'assisted pull up',im:'0087',n:'Pull-ups',s:4,r:[5,8],rest:'2 min',up:0,tip:'Use a band or the assisted machine until you get 5 clean reps. Log 0 kg for bodyweight.'},
+ {id:'flatdb',q:'dumbbell bench press',im:'0055',n:'Flat DB press',s:3,r:[8,10],rest:'90 s',up:2,tip:'Log the weight of one dumbbell.'},
+ {id:'srow',q:'seated cable row',im:'0025',n:'Seated cable row',s:3,r:[10,12],rest:'90 s',up:2.5,tip:'Chest up, pull to the stomach, squeeze shoulder blades.'},
+ {id:'rdelt',q:'bent over dumbbell rear delt raise',im:'0032',imNote:'The drawing rests the head on a bench; bending over without it is fine.',n:'Bent-over DB raise',s:3,r:[15,15],rest:'60 s',up:1,tip:'Light weight, thumbs slightly down, feel the rear shoulder.'},
+ {id:'hammer',q:'dumbbell hammer curl',im:'0227',n:'Hammer curl',s:3,r:[10,12],rest:'0 s',up:1,ss:1,tip:'Superset: go straight to overhead extension.'},
+ {id:'ohext',q:'overhead dumbbell tricep extension',im:'0192',n:'Overhead DB extension',s:3,r:[10,12],rest:'60 s',up:2,tip:'Elbows point forward, full stretch behind the head.'}]},
 LB:{n:'Lower B',d:'Deadlift focus + abs',c:'var(--g)',ex:[
- {id:'dead',n:'Deadlift',s:3,r:[5,5],rest:'3 min',up:5,tip:'Bar over mid-foot, flat back, push the floor away.'},
- {id:'split',n:'DB split squat',s:3,r:[8,8],rest:'90 s',up:2,tip:'Reps per leg. Log the weight of one dumbbell.'},
- {id:'lext',n:'Leg extension',s:3,r:[12,15],rest:'60 s',up:2.5,tip:'Pause 1 second at the top.'},
- {id:'lcurl2',n:'Leg curl',s:3,r:[12,12],rest:'60 s',up:2.5,tip:'Slow on the way down.'},
- {id:'ccalf',n:'Seated calf raise',s:3,r:[15,15],rest:'60 s',up:5,tip:'Full stretch at the bottom.'},
- {id:'wcr',n:'Weighted crunch',s:3,r:[12,12],rest:'0 s',up:2.5,ss:1,tip:'Superset: go straight to oblique crunch.'},
- {id:'obl',n:'Oblique crunch',s:3,r:[12,12],rest:'60 s',up:0,tip:'12 per side.'}]},
+ {id:'dead',q:'conventional deadlift',im:'0099',n:'Deadlift',s:3,r:[5,5],rest:'3 min',up:5,tip:'Bar over mid-foot, flat back, push the floor away.'},
+ {id:'split',q:'dumbbell split squat',im:'0115',imNote:'The drawing shows a lunge; for split squat keep both feet fixed and go straight down.',n:'DB split squat',s:3,r:[8,8],rest:'90 s',up:2,tip:'Reps per leg. Log the weight of one dumbbell.'},
+ {id:'lext',q:'leg extension',im:'0142',n:'Leg extension',s:3,r:[12,15],rest:'60 s',up:2.5,tip:'Pause 1 second at the top.'},
+ {id:'lcurl2',q:'lying leg curl',im:'0117',n:'Leg curl',s:3,r:[12,12],rest:'60 s',up:2.5,tip:'Slow on the way down.'},
+ {id:'ccalf',q:'seated calf raise',im:'0279',n:'Seated calf raise',s:3,r:[15,15],rest:'60 s',up:5,tip:'Full stretch at the bottom.'},
+ {id:'wcr',q:'weighted crunch',im:'0291',imNote:'Hold a plate on the chest for the weighted version.',n:'Weighted crunch',s:3,r:[12,12],rest:'0 s',up:2.5,ss:1,tip:'Superset: go straight to oblique crunch.'},
+ {id:'obl',q:'oblique crunch',im:'0289',n:'Oblique crunch',s:3,r:[12,12],rest:'60 s',up:0,tip:'12 per side.'}]},
 PS:{n:'Saturday pump',d:'Optional · only after all 4 weekday sessions',c:'var(--mute)',ex:[
- {id:'pcurl',n:'Cable preacher curl',s:3,r:[15,20],rest:'0 s',up:2.5,ss:1,tip:'Superset with incline rope extension.'},
- {id:'irext',n:'Incline rope extension',s:3,r:[15,20],rest:'60 s',up:2.5,tip:''},
- {id:'hcurl2',n:'Hammer curl',s:3,r:[12,15],rest:'0 s',up:1,ss:1,tip:'Superset with bench dips.'},
- {id:'bdips',n:'Bench dips',s:3,r:[12,15],rest:'60 s',up:0,tip:''},
- {id:'hlr2',n:'Hanging leg raise',s:3,r:[10,12],rest:'60 s',up:0,tip:''},
- {id:'plank',n:'Plank (log seconds as reps)',s:3,r:[40,60],rest:'45 s',up:0,tip:''}]}};
+ {id:'pcurl',q:'cable preacher curl',im:'0217',n:'Cable preacher curl',s:3,r:[15,20],rest:'0 s',up:2.5,ss:1,tip:'Superset with incline rope extension.'},
+ {id:'irext',q:'incline cable rope tricep extension',im:'0164',imNote:'Use a rope on a low cable, lying on an incline bench.',n:'Incline rope extension',s:3,r:[15,20],rest:'60 s',up:2.5,tip:''},
+ {id:'hcurl2',q:'dumbbell hammer curl',im:'0227',n:'Hammer curl',s:3,r:[12,15],rest:'0 s',up:1,ss:1,tip:'Superset with bench dips.'},
+ {id:'bdips',q:'bench dips',im:'0162',n:'Bench dips',s:3,r:[12,15],rest:'60 s',up:0,tip:''},
+ {id:'hlr2',q:'hanging knee raise',n:'Hanging leg raise',s:3,r:[10,12],rest:'60 s',up:0,tip:''},
+ {id:'plank',q:'plank',n:'Plank (log seconds as reps)',s:3,r:[40,60],rest:'45 s',up:0,tip:''}]}};
 const ORDER=['UA','LA','UB','LB'];
 const WEEK=['BAD','UA','LA','WALK','UB','LB','PS'];
-const SCHED=[[465,'7:45 am','Wake, 500 ml water, bath and prayer'],[510,'8:30 am','Black coffee or tea, no sugar · banana if hungry'],[525,'8:45 am','Gym on Mon, Tue, Thu, Fri · brisk walk on Wed'],[615,'10:15 am','Meal 1 · post-workout breakfast'],[765,'12:45 pm','Meal 2 · lunch, then pack meals 3 and 4'],[810,'1:30 pm','Office · stand or walk 5 minutes every hour'],[990,'4:30 pm','Meal 3 · protein snack'],[1200,'8:00 pm','Meal 4 · dinner'],[1410,'11:30 pm','Home · shower, pack gym bag; milk only if hungry'],[1470,'12:30 am','Lights out · 7+ hours of sleep']];
+const SCHED=[[465,'7:45 am','Wake, 500 ml water · black coffee or tea, no sugar'],[510,'8:30 am','Gym on Mon, Tue, Thu, Fri · brisk walk on Wed · badminton Sun'],[600,'10:00 am','Cook breakfast and the dinner base together (curry, dal or soaked rajma)'],[615,'10:15 am','Meal 1 · breakfast after gym (+ whey if you use it)'],[750,'12:30 pm','Pack snacks 1 and 2, 1 L water bottle; leave for office'],[810,'1:30 pm','Office · walk 5 minutes every hour for steps'],[990,'4:30 pm','Snack 1 (protein) · green tea, no sugar'],[1080,'6:00 pm','Last caffeine of the day'],[1170,'7:30 pm','Snack 2 (light) · fruit or cucumber'],[1365,'11:15 pm','Meal 2 · dinner at home: reheat and make phulka or rice'],[1410,'11:45 pm','Fruit only if hungry · pack the gym bag'],[1485,'12:45 am','Lights out · 7 hours of sleep']];
 const BASE=[];
-const SETUP=[['scale','Kitchen scale bought (exact grams for the first 3 weeks)'],['tape','Measuring tape for waist'],['whey','Whey protein bought (if allowed)'],['blood','Blood test: HbA1c, lipids, TSH, vitamin D, B12, liver'],['boxes','Lunch boxes for meals 3 and 4'],['slot','Gym slot fixed at 8:45 am, Mon/Tue/Thu/Fri']];
+const SETUP=[['scale','Kitchen scale bought (exact grams for the first 3 weeks)'],['tape','Measuring tape for waist'],['whey','Whey protein: decided and bought (or hung curd instead)'],['blood','Blood test: HbA1c, lipids, TSH, vitamin D, B12, liver'],['boxes','2 snack boxes + 1 L bottle for the office'],['health','Phone Health app counting steps (iPhone Health or Google Fit)'],['slot','Gym slot fixed at 8:30 am, Mon/Tue/Thu/Fri']];
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -250,16 +241,16 @@ function save(d){const key='log/'+d;dirty[key]=(dirty[key]||0)+1;clearTimeout(ti
 function saveMeta(){write('meta/setup',JSON.parse(JSON.stringify(META)),'meta/setup')}
 
 /* ---------- calculations ---------- */
-const itemKP=([k,q])=>{const f=F[k],per=f.per||100;return [f.k*q/per,f.p*q/per]};
-const optKP=o=>o.i.reduce((a,it)=>{const[k,p]=itemKP(it);return[a[0]+k,a[1]+p]},[0,0]);
-const avail=(m,d)=>Object.keys(m.o).filter(L=>!m.o[L].nv||!isMala(d)||showNV);
-function defOpt(m,d){const a=avail(m,d).filter(L=>!m.o[L].nv||!isMala(d));const i=((diffD(START,d)%a.length)+a.length)%a.length;return a[i]}
-function chosen(m,d){const x=(LOG[d]||{}).meals||{};const c=x[m.id];return c&&m.o[c.o]?c.o:defOpt(m,d)}
+const avail=(slot,d)=>FD.opts(slot,d,showNV);
+function chosen(slot,d){const c=((LOG[d]||{}).meals||{})[slot],o=c&&FD.R[slot][c.o];return o&&(!o.nv||d>MALA_END||showNV)?c.o:FD.defOpt(slot,d)}
+const foods=d=>{const x=LOG[d]||{};return Array.isArray(x.food)?x.food.filter(f=>f&&typeof f==='object'):[]};
 function totals(d){
   const x=LOG[d]||{},ms=x.meals||{};let k=0,p=0,n=0;
-  for(const m of M){const c=ms[m.id];if(c&&c.e&&m.o[c.o]){const[a,b]=optKP(m.o[c.o]);k+=a;p+=b;n++}}
-  if(x.late){const[a,b]=optKP(LATE);k+=a;p+=b}
+  for(const sl of FD.SLOTS){const c=ms[sl.id],o=c&&c.e&&FD.R[sl.id][c.o];if(o){const[a,b]=FD.totalFor(o,WHO);k+=a;p+=b;n++}}
+  const ex=(o,on)=>{if(on){const[a,b]=FD.totalFor(o,WHO);k+=a;p+=b}};
+  ex(FD.EXTRA.pre.R,x.pre);ex(FD.EXTRA.whey,x.whey);ex(FD.EXTRA.night.R,x.late);
   if(x.addon){k+=ADDON.k;p+=ADDON.p}
+  for(const f of foods(d)){k+=num(f.k)||0;p+=num(f.p)||0}
   k+=num(x.xk)||0;p+=num(x.xp)||0;return{k,p,n};
 }
 function chk(d){
@@ -273,8 +264,8 @@ function chk(d){
    {k:'w',l:'Morning weigh-in',d:num(x.w)!=null,c:'var(--r)'},
    {k:'tr',l:tl,d:td,c:'var(--b)'},
    {k:'ml',l:'All 4 meals on plan',d:t.n>=4,s:t.n+' of 4 ticked in Eat',c:'var(--y)'},
-   {k:'pr',l:'Protein 120 g or more',d:t.p>=120,s:Math.round(t.p)+' g so far',c:'var(--g)'},
-   {k:'st',l:'8,000 steps or more',d:(num(x.steps)||0)>=8000,c:'var(--r)'},
+   {k:'pr',l:'Protein '+PROT+' g or more',d:t.p>=PROT,s:Math.round(t.p)+' g so far',c:'var(--g)'},
+   {k:'st',l:'8,000 steps or more',d:(num(x.steps)||0)>=8000,s:'Type the number from your phone\'s Health app at night',c:'var(--r)'},
    {k:'wa',l:'3 litres of water',d:(num(x.water)||0)>=3,c:'var(--b)'},
    {k:'sl',l:'7 hours of sleep',d:(num(x.sleep)||0)>=7,c:'var(--y)'},
    {k:'cl',l:'No sugar, fried food or bakery',d:!!x.clean,c:'var(--g)'}];
@@ -369,56 +360,71 @@ function vTrain(){
   const chips=`<div class="chips">${Object.keys(S).map(k=>`<button class="chip ${k===sk?'on':''}" data-a="pick" data-s="${k}">${S[k].n}${k===nio&&k!==sk?' · next':''}</button>`).join('')}</div>`;
   const hint=ORDER.includes(plan)&&plan!==nio&&!(x.wo&&x.wo.d)?`<p class="adv small" style="--c:var(--y)">Next in order is <b>${S[nio].n}</b> (the last finished session was before it). The order matters more than the weekday.</p>`:'';
   if(!sk)return rest+`<h2>Pick a session</h2>${chips}`;
-  const s=S[sk],sets=(x.wo&&x.wo.sets)||{};
+  const s=S[sk],sets=(x.wo&&x.wo.sets)||{},oks=(x.wo&&x.wo.ok)||{};
   return rest+hint+chips+`
   <div class="sess" style="--c:${s.c}"><h2 style="margin:0">${s.n}</h2><div class="mute">${s.d} · about 60–70 minutes</div></div>
   <div class="ck${x.wo&&x.wo.warm?' done':''}" style="--c:var(--mute)"><span class="dot"></span><div><div class="l">Warm-up</div><div class="s">5 min bike, then 2 light sets of the first lift</div></div>${togW('warm',x.wo&&x.wo.warm)}</div>
   ${s.ex.map(e=>{const L=lastFor(e.id,D),cur=sets[e.id]||[];
-    let h='';if(L){const top=L.s.slice(0,e.s).filter(r=>r&&num(r[1])!=null);if(top.length>=e.s&&top.every(r=>num(r[1])>=e.r[1]))h=e.up?`Hit the top last time: add ${e.up} kg`:'Hit the top last time: add reps or hold a dumbbell';else h='Same weight, beat last time by a rep'}
-    return `<div class="ex"><div class="hd"><span class="t">${e.n}${e.ss?' <span class="ss">superset ↓</span>':''}</span><span class="tg">${e.s} × ${e.r[0]===e.r[1]?e.r[0]:e.r[0]+'–'+e.r[1]} · ${e.rest==='0 s'?'no rest':e.rest}</span></div>${e.tip?`<div class="tip">${e.tip}</div>`:''}
+    const ok=oks[e.id]||[];let h='';if(L){const top=L.s.slice(0,e.s).filter(r=>r&&num(r[1])!=null);if(top.length>=e.s&&top.every(r=>num(r[1])>=e.r[1]))h=e.up?`Hit the top last time: add ${e.up} kg`:'Hit the top last time: add reps or hold a dumbbell';else h='Same weight, beat last time by a rep'}
+    return `<div class="ex"><div class="hd"><span class="t">${e.n}${e.ss?' <span class="ss">superset ↓</span>':''}</span><span class="tg">${e.s} × ${e.r[0]===e.r[1]?e.r[0]:e.r[0]+'–'+e.r[1]} · ${e.rest==='0 s'?'no rest':e.rest}</span></div>${e.tip?`<div class="tip">${e.tip}</div>`:''}<button class="kit-how" data-a="how" data-e="${e.id}">How to do it</button>
     ${L?`<div class="last mute">Last (${fmtD(L.d,{day:'numeric',month:'short'})}): ${L.s.filter(r=>r&&num(r[1])!=null).map(r=>`${num(r[0])??0}×${num(r[1])}`).join(', ')}</div><span class="hint">${h}</span>`:'<div class="last mute">First time: pick a weight you could lift 2 more reps with.</div>'}
-    <div class="sets">${[...Array(e.s)].map((_,i)=>{const c=cur[i]||[],p=(L&&L.s[i])||[];return `<div class="set"><span class="k">Set ${i+1}</span><input type="number" inputmode="decimal" step="0.5" data-set="${e.id}|${i}|0" value="${num(c[0])??''}" placeholder="${num(p[0])??'kg'}" aria-label="${e.n} set ${i+1} kg"><input type="number" inputmode="numeric" step="1" data-set="${e.id}|${i}|1" value="${num(c[1])??''}" placeholder="${num(p[1])!=null?num(p[1])+' reps':'reps'}" aria-label="${e.n} set ${i+1} reps"></div>`}).join('')}</div></div>`}).join('')}
+    <div class="sets">${[...Array(e.s)].map((_,i)=>{const c=cur[i]||[],p=(L&&L.s[i])||[];return `<div class="set"><span class="k">Set ${i+1}</span><input type="number" inputmode="decimal" step="0.5" data-set="${e.id}|${i}|0" value="${num(c[0])??''}" placeholder="${num(p[0])??'kg'}" aria-label="${e.n} set ${i+1} kg"><input type="number" inputmode="numeric" step="1" data-set="${e.id}|${i}|1" value="${num(c[1])??''}" placeholder="${num(p[1])!=null?num(p[1])+' reps':'reps'}" aria-label="${e.n} set ${i+1} reps"><button class="tk ${ok[i]?'on':''}" id="tk-${e.id}-${i}" data-a="setok" data-e="${e.id}" data-i="${i}" aria-label="Set ${i+1} done: start rest timer">✓</button></div>`}).join('')}</div></div>`}).join('')}
   <div class="ck${x.wo&&x.wo.fin?' done':''}" style="--c:var(--mute)"><span class="dot"></span><div><div class="l">Finisher</div><div class="s">10 min incline walk: incline 8–10, 5 km/h</div></div>${togW('fin',x.wo&&x.wo.fin)}</div>
   <p><button class="btn ${x.wo&&x.wo.d?'done':''}" data-a="finish" style="width:100%">${x.wo&&x.wo.d?'Session done ✓ (tap to undo)':'Finish session'}</button></p>
-  <details><summary>How to train</summary><ol><li>Stop each set 1–2 reps before failure. 80–90% effort is right.</li><li>Placeholders show last time. When every set hits the top of the range, add the weight in the badge.</li><li>Rest as written; supersets have no rest between the pair.</li><li>One drop set (25-15-10) on the last exercise is fine if you enjoy it.</li><li>Sharp joint or back pain: stop that exercise and swap it.</li></ol></details>`;
+  <details><summary>How to train</summary><ol><li>Stop each set 1–2 reps before failure. 80–90% effort is right.</li><li>Placeholders show last time. When every set hits the top of the range, add the weight in the badge.</li><li>Tap ✓ after each set (or just enter the reps): the rest timer starts and beeps when it is time for the next set. Supersets have no rest between the pair.</li><li>Tap <b>How to do it</b> on any exercise for the moving drawing and a video.</li><li>One drop set (25-15-10) on the last exercise is fine if you enjoy it.</li><li>Sharp joint or back pain: stop that exercise and swap it.</li></ol></details>`;
 }
 const togW=(f,on)=>`<button class="btn tog ${on?'done':'ghost'}" data-a="togw" data-f="${f}">${on?'Done':'Mark'}</button>`;
 
+function mealTable(o,who){
+  const its=FD.itemsFor(o,who),[k,p]=FD.totalFor(o,who);
+  return `<table><thead><tr><th>Food</th><th>Amount</th><th class="n">Protein</th><th class="n">kcal</th></tr></thead><tbody>${its.map(it=>{const[a,b]=FD.kp(it.k,it.q);return `<tr><td>${F[it.k].n}</td><td>${FD.amt(it.k,it.q)}<span class="h">${esc([FD.hh(it.k,it.q),it.note].filter(Boolean).join(' · '))}</span></td><td class="n">${f1(b)} g</td><td class="n">${Math.round(a)}</td></tr>`}).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">${f1(p)} g</td><td class="n">${Math.round(k)}</td></tr></tfoot></table>`;
+}
+function cookBox(o,cooked){
+  const c=FD.cookBoth(o);
+  return `<details class="cook"${cooked?'':' open'}><summary><b>${cooked?'How to cook, for both of you':'How to pack'}</b></summary>
+  ${cooked?`<div class="scroll"><table><thead><tr><th>Food</th><th class="n">You</th><th class="n">Wife</th><th class="n">Cook</th></tr></thead><tbody>${c.map(r=>`<tr><td>${F[r.k].n}</td><td class="n">${r.R?FD.amt(r.k,r.R):'—'}</td><td class="n">${r.W?FD.amt(r.k,r.W):'—'}</td><td class="n"><b>${FD.amt(r.k,r.t)}</b></td></tr>`).join('')}</tbody></table></div>`:''}
+  <ol>${o.s.map(z=>`<li>${esc(z)}</li>`).join('')}</ol>${isMala(D)&&cooked?'<p class="small mute" style="margin:4px 0 0">Until 6 Jan: no onion or garlic; use ginger, hing and curry leaves for flavour.</p>':''}</details>`;
+}
 function vEat(){
-  const x=LOG[D]||{},t=totals(D),ms=x.meals||{},dow=pd(D).getDay();
+  const x=LOG[D]||{},t=totals(D),ms=x.meals||{},dow=pd(D).getDay(),fl=foods(D);
   const bar=(lab,v,max,c,unit)=>`<div class="mrow"><span>${lab}</span><span>${Math.round(v).toLocaleString('en-IN')} / ${max.toLocaleString('en-IN')} ${unit}</span></div><div class="meter" style="--c:${c}"><span style="width:${Math.min(100,v/max*100)}%"></span></div>`;
-  const amt=([k,q])=>{const u=F[k].u||'g';return u==='pc'?q+' pc':u==='glass'?q+' glass':q+' '+u};
+  const ext=(f,o,extra)=>{const[k,p]=FD.totalFor(o,WHO);return `<div class="ck${x[f]?' done':''}" style="--c:var(--mute)"><span class="dot"></span><div><div class="l">${esc(o.n)}</div><div class="s">${FD.itemsFor(o,WHO).map(i=>FD.amt(i.k,i.q)+' '+F[i.k].n.toLowerCase()).join(' + ')} · ${f1(p)} g protein · ${Math.round(k)} kcal${extra||''}</div></div>${tog(f,x[f])}</div>`};
   return `
   <section class="card">
     <h3>${fmtD(D)} · eaten so far</h3>
-    ${bar('Calories',t.k,1850,t.k>1950?'var(--r)':'var(--acc)','kcal')}
-    ${bar('Protein',t.p,130,'var(--g)','g')}
-    <div class="small mute">Tick each meal after eating it. Day target 1,750–1,950 kcal and at least 120 g protein.</div>
+    ${bar('Calories',t.k,KCAL,t.k>KCAL+100?'var(--r)':'var(--acc)','kcal')}
+    ${bar('Protein',t.p,PROT,'var(--g)','g')}
+    <div class="small mute">Tick each meal after eating it. Day target about ${KCAL.toLocaleString('en-IN')} kcal and at least ${PROT} g protein.</div>
   </section>
-  <p class="small mute">${isMala(D)?'Vegetarian until 6 Jan: no eggs, meat, onion or garlic; dairy and whey included. ':'From 7 Jan the D options add eggs, chicken and fish. '}Values are approximate (Indian food tables and USDA); packaged foods vary, so check labels. Weigh dry or raw food on a kitchen scale for the first 3 weeks.</p>
-  ${isMala(D)?`<button class="chip ${showNV?'on':''}" data-a="nv">Preview egg, chicken and fish options</button>`:''}
-  ${M.map(m=>{const L=chosen(m,D),o=m.o[L],[k,p]=optKP(o),eaten=ms[m.id]&&ms[m.id].e&&ms[m.id].o===L;
-   return `<section class="meal" style="--c:${m.c}"><div class="hd"><h3>${m.n}</h3><span class="tm">${m.t}</span></div>
-   <div class="chips">${avail(m,D).map(K=>`<button class="chip ${K===L?'on':''}" data-a="opt" data-m="${m.id}" data-o="${K}">${K}${m.o[K].nv?' · non-veg':''}</button>`).join('')}</div>
-   <b>${esc(o.n)}</b>
-   <table><thead><tr><th>Food</th><th>Amount</th><th class="n">Protein</th><th class="n">kcal</th></tr></thead><tbody>
-   ${o.i.map(it=>{const[a,b]=itemKP(it);return `<tr><td>${F[it[0]].n}</td><td>${amt(it)}<span class="h">${it[2]}</span></td><td class="n">${f1(b)} g</td><td class="n">${Math.round(a)}</td></tr>`}).join('')}
-   </tbody><tfoot><tr><td colspan="2">Meal total</td><td class="n">${f1(p)} g</td><td class="n">${Math.round(k)}</td></tr></tfoot></table>
-   <div class="prep">${o.h}</div>
-   <button class="btn ${eaten?'done':''}" data-a="eat" data-m="${m.id}" data-o="${L}">${eaten?'Eaten ✓':'Mark eaten'}</button></section>`}).join('')}
-  <section class="card"><div class="ck${x.late?' done':''}" style="--c:var(--mute)"><span class="dot"></span><div><div class="l">${LATE.n}</div><div class="s">200 ml toned milk, no sugar · ${f1(optKP(LATE)[1])} g protein · ${Math.round(optKP(LATE)[0])} kcal</div></div>${tog('late',x.late)}</div>
-  ${dow===0?`<div class="ck${x.addon?' done':''}" style="--c:var(--mute)"><span class="dot"></span><div><div class="l">Badminton add-on</div><div class="s">1 banana before play + 30 g extra raw rice at lunch · ${ADDON.k} kcal</div></div>${tog('addon',x.addon)}</div>`:''}
-  <div class="ck" style="--c:var(--mute)"><span class="dot" style="border-style:solid"></span><div><div class="l">Anything off-plan</div><div class="s">Prasadam, a sweet, a restaurant meal: log honest estimates</div></div><div style="display:flex;gap:6px"><input class="num" style="width:76px" type="number" inputmode="numeric" placeholder="kcal" data-f="xk" value="${num(x.xk)??''}" aria-label="Extra kcal"><input class="num" style="width:70px" type="number" inputmode="numeric" placeholder="g prot" data-f="xp" value="${num(x.xp)??''}" aria-label="Extra protein"></div></div></section>
-  <h2>Food rules</h2>
-  <ul><li>Protein first on every plate, then vegetables, then rice or roti.</li><li>Oil or ghee: the 1 tsp per meal is measured, not poured.</li><li>No sugar in tea or coffee, no juice, no fried snacks or bakery items.</li><li>Prasadam or a function meal: take a small portion and log it as off-plan.</li><li>Eating out: dal-rice with curd, pesarattu, or a paneer dish with 2 phulka. Skip vada, poori, parotta and biryani.</li><li>No whey allowed? Replace each scoop with 200 g hung curd (18 g protein, 200 kcal).</li><li>Water: 3–3.5 L a day; a 1 L bottle at your desk, refilled twice.</li></ul>
-  <details><summary>Weekly shopping list</summary>${shop()}</details>`;
+  <p class="small mute">One cooking plan for both of you: the same dish, different portions. Your plate is shown; open "How to cook" for her grams and the total to cook. ${isMala(D)?'Vegetarian until 6 Jan (no egg, meat, onion or garlic). ':'From 7 Jan the E options add eggs and chicken for you; her plate stays vegetarian or egg. '}Weigh dry or raw food for the first 3 weeks.</p>
+  ${isMala(D)?`<button class="chip ${showNV?'on':''}" data-a="nv">Preview the egg and chicken options</button>`:''}
+  <section class="card">${ext('pre',FD.EXTRA.pre.R)}${ext('whey',FD.EXTRA.whey,' · straight after the gym')}</section>
+  ${FD.SLOTS.map(sl=>{const L=chosen(sl.id,D),o=FD.R[sl.id][L],[k,p]=FD.totalFor(o,WHO),c=ms[sl.id],eaten=c&&c.e&&c.o===L;
+   return `<section class="meal" style="--c:${sl.c}"><div class="hd"><h3>${sl.n}</h3><span class="tm">${sl.t}</span></div>
+   <div class="chips">${avail(sl.id,D).map(K=>`<button class="chip ${K===L?'on':''}" data-a="opt" data-m="${sl.id}" data-o="${K}">${K}${FD.R[sl.id][K].nv?' · non-veg':''}</button>`).join('')}</div>
+   <b>${esc(o.n)}</b>${mealTable(o,WHO)}${cookBox(o,sl.cook)}
+   <button class="btn ${eaten?'done':''}" data-a="eat" data-m="${sl.id}" data-o="${L}">${eaten?'Eaten ✓':'Mark eaten'}</button></section>`}).join('')}
+  <section class="card">
+   <div class="ck" style="--c:var(--mute)"><span class="dot" style="border-style:solid"></span><div><div class="l">Green tea at the office</div><div class="s">No sugar or honey · last cup by 6 pm</div></div><div class="step"><button data-a="gt" data-v="-1" aria-label="One cup less">−</button><b>${num(x.gt)||0} cup${(num(x.gt)||0)===1?'':'s'}</b><button data-a="gt" data-v="1" aria-label="One cup more">+</button></div></div>
+   ${ext('late',FD.EXTRA.night.R)}
+   ${dow===0?`<div class="ck${x.addon?' done':''}" style="--c:var(--mute)"><span class="dot"></span><div><div class="l">Badminton add-on</div><div class="s">1 banana before play + 30 g extra raw rice at dinner · ${ADDON.k} kcal</div></div>${tog('addon',x.addon)}</div>`:''}
+  </section>
+  <section class="card"><h3>Ate something else?</h3><p class="small mute" style="margin:0">Log it here with an honest estimate, or tap <b>Ask Claude</b> and just say what you ate.</p>
+   ${fl.map((f,i)=>`<div class="food"><span>${esc(f.n)}</span><span class="mute">${Math.round(num(f.k)||0)} kcal</span><span class="mute">${f1(num(f.p)||0)} g</span><button class="chip" data-a="delfood" data-i="${i}" aria-label="Remove ${esc(f.n)}">✕</button></div>`).join('')}
+   ${(num(x.xk)||num(x.xp))?`<div class="food"><span>Earlier extra</span><span class="mute">${num(x.xk)||0} kcal</span><span class="mute">${num(x.xp)||0} g</span><span></span></div>`:''}
+   <div class="addf"><input id="fn" placeholder="e.g. 2 idli + vada" aria-label="Food name"><input id="fk" type="number" inputmode="numeric" placeholder="kcal" aria-label="Calories"><input id="fp" type="number" inputmode="numeric" placeholder="g prot" aria-label="Protein grams"><button class="btn" data-a="addfood">Add</button></div></section>
+  <h2>Food rules for your day</h2>
+  <ul><li>The long gap is 12:30 pm to 11:15 pm: both office snacks matter. Snack 1 carries protein; snack 2 stays light.</li><li>Cook the dinner base (dal, curry, soaked rajma) in the morning with breakfast; at night only reheat and make phulka or rice.</li><li>Dinner by 11:30 pm, then wait 45 minutes before lying down.</li><li>Protein first on every plate, then vegetables, then rice or roti. Oil is measured, not poured.</li><li>No sugar or honey in tea, coffee or green tea. Stevia drops are fine.</li><li>No whey? Replace the scoop with 200 g hung curd, or 3 egg whites + 1 egg from 7 Jan.</li><li>Eating out: dal-rice with curd, pesarattu, or a paneer dish with 2 phulka. Skip vada, poori, parotta and biryani.</li><li>Water: 3–3.5 L a day; the 1 L office bottle refilled twice.</li></ul>
+  <details><summary>Weekly shopping list (for both of you)</summary>${shop()}</details>`;
 }
 function shop(){
-  const tot={};const add=(k,q)=>tot[k]=(tot[k]||0)+q;
-  for(let i=0;i<7;i++){const d=addD(wkStart(D),i);for(const m of M){const o=m.o[defOpt(m,d)];o.i.forEach(([k,q])=>add(k,q))}add('milk',200)}
-  const hung=tot.hung||0;delete tot.hung;tot.curd=(tot.curd||0)+hung*2;
-  const rows=Object.keys(tot).map(k=>{const f=F[k],q=tot[k];let a;if(f.u==='pc')a=Math.ceil(q)+' pc';else if(f.u==='glass')a=Math.ceil(q)+' glasses (≈'+Math.ceil(q*75/50)*50+' g curd)';else if(k==='whey')a=Math.round(q/30)+' scoops ('+q+' g)';else if(f.u==='ml')a=(Math.ceil(q/250)*0.25).toFixed(2).replace(/\.?0+$/,'')+' L';else a=(Math.ceil(q/50)*50)+' g';return `<tr><td>${f.n}${k==='curd'?' (includes curd to hang)':''}</td><td class="n">${a}</td></tr>`}).join('');
-  return `<p class="small mute">For this week, using the default rotation (A, B, C…). Round up to the pack size.</p><table><tbody>${rows}</tbody></table>`;
+  const tot={};const add=(k,q)=>{if(q)tot[k]=(tot[k]||0)+q};
+  for(let i=0;i<7;i++){const d=addD(wkStart(D),i);for(const sl of FD.SLOTS){const o=FD.R[sl.id][FD.defOpt(sl.id,d)];o.i.forEach(it=>add(it[0],it[1]+it[2]))}
+    [FD.EXTRA.pre.R,FD.EXTRA.pre.W,FD.EXTRA.whey,FD.EXTRA.night.W].forEach(o=>o.i.forEach(it=>add(it[0],it[1]+it[2])))}
+  if(tot.chai2){tot.chai=(tot.chai||0)+tot.chai2;delete tot.chai2}
+  const hung=tot.hung||0;delete tot.hung;if(hung)tot.curd=(tot.curd||0)+hung*2;
+  const rows=Object.keys(tot).map(k=>{const f=F[k],q=tot[k];let a;if(f.u==='pc')a=Math.ceil(q)+' pc';else if(f.u==='glass')a=Math.ceil(q)+' glasses';else if(f.u==='cup')a=Math.ceil(q)+' cups';else if(k==='whey')a=Math.round(q/30)+' scoops ('+q+' g)';else if(f.u==='ml')a=(Math.ceil(q/250)*0.25).toFixed(2).replace(/\.?0+$/,'')+' L';else a=(Math.ceil(q/50)*50)+' g';return `<tr><td>${f.n}${k==='curd'&&hung?' (includes curd to hang, or buy Greek yogurt)':''}</td><td class="n">${a}</td></tr>`}).join('');
+  return `<p class="small mute">This week's default rotation, both portions together. Round up to pack sizes; add milk for tea.</p><table><tbody>${rows}</tbody></table>`;
 }
 
 function vProgress(){
@@ -488,17 +494,19 @@ function vPlan(){
   const T=todayS(),cur=(()=>{const p=weights();return p.length?avg7(p,p[p.length-1].d):null})();
   return `
   <h2 style="margin-top:4px">The plan in one line</h2>
-  <p>Lose 0.5–0.8 kg a week by eating about 1,850 kcal with 120–140 g protein, lifting 4 days a week to keep your muscle, and walking 8,000+ steps a day.</p>
+  <p>Lose 0.5–0.8 kg a week by eating about 1,800 kcal with 110 g+ protein in two home meals and two office snacks, lifting 4 mornings a week to keep your muscle, and walking 8,000+ steps a day.</p>
   <h2>Milestones</h2>
   <div class="scroll"><table><thead><tr><th>By</th><th>Weight</th><th>Body fat</th><th>What you'll notice</th></tr></thead><tbody>${MILES.map((m,i)=>{const hit=cur!=null&&cur<=TARGETS[i][1]+0.5;return `<tr><td><b>${m[0]}</b>${hit?' <span style="color:var(--ok)">✓ reached</span>':''}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td></tr>`}).join('')}</tbody></table></div>
   <h2>The week</h2>
   <table><tbody>${[['Mon','Upper A (heavy)','var(--r)'],['Tue','Lower A (heavy)','var(--b)'],['Wed','Rest · 30-min brisk walk','var(--line)'],['Thu','Upper B','var(--y)'],['Fri','Lower B','var(--g)'],['Sat','Optional pump session or 45-min walk','var(--line)'],['Sun','Badminton 2 h','var(--line)']].map(r=>`<tr><td style="border-left:6px solid ${r[2]};width:64px"><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table>
   <h2>Training rules</h2>
-  <ol><li>Gym at 8:45 am on fixed days, treated like office login.</li><li>Bad day? Go for 30 minutes and do the first 2 exercises. Showing up counts most.</li><li>Never miss twice in a row. If you miss one, do the next session in order.</li><li>Log every set. Add weight only when every set hits the top of the range.</li><li>Dropped from the old 100-day sheet: power cleans (need coaching), press behind the neck (shoulder strain), 10×10 squats and 100-rep sets (too much fatigue while eating less).</li></ol>
+  <ol><li>Gym at 8:30 am on fixed days, treated like office login.</li><li>Bad day? Go for 30 minutes and do the first 2 exercises. Showing up counts most.</li><li>Never miss twice in a row. If you miss one, do the next session in order.</li><li>Log every set. Add weight only when every set hits the top of the range.</li><li>Dropped from the old 100-day sheet: power cleans (need coaching), press behind the neck (shoulder strain), 10×10 squats and 100-rep sets (too much fatigue while eating less).</li></ol>
   <h2>When to adjust</h2>
   <ul><li>Weekly average flat 2 weeks in a row: cut 150–200 kcal or add 2,000 steps a day. Progress shows this automatically.</li><li>Losing over 1 kg a week after week 3 with lifts dropping: add 150 kcal.</li><li>Daily jumps after salty food or leg day are water. Only the 7-day average matters.</li><li>Creatine (3–5 g a day, optional) adds 1–2 kg of water in the first weeks: judge by waist then.</li></ul>
   <h2>Health and safety</h2>
   <ul><li>Get one blood test this month: fasting glucose and HbA1c, lipid profile, TSH, vitamin D, vitamin B12, liver function.</li><li>Never go below about 1,600 kcal a day. No fat burners, diuretics or sauna suits.</li><li>On a full fasting day, walk instead of lifting.</li><li>Chest pain, dizziness or unusual breathlessness: stop and see a doctor.</li></ul>
+  <h2>Steps without a gadget</h2>
+  <ul><li>Your phone already counts steps when it is in your pocket. iPhone: open <b>Health</b>, then Steps. Android: <b>Google Fit</b> or Samsung Health.</li><li>Every night, type the day's number on Today. It takes 10 seconds.</li><li>Easy steps on your routine: 10 minutes of walking after breakfast, 5 minutes every hour at the office (take calls standing or walking), 10 minutes after dinner.</li><li>Phone left on the desk? Count 10 minutes of brisk walking as about 1,000 steps.</li></ul>
   <h2>Setup checklist</h2>
   <section class="card">${SETUP.map(([k,l])=>`<div class="ck${META[k]?' done':''}" style="--c:var(--g)"><span class="dot"></span><div class="l">${l}</div><button class="btn tog ${META[k]?'done':'ghost'}" data-a="setup" data-k="${k}">${META[k]?'Done':'Mark'}</button></div>`).join('')}</section>
   <h2>Your data</h2>
@@ -524,7 +532,23 @@ main.addEventListener('input',e=>{
   if(t.dataset.f){const x=day(D),f=t.dataset.f;if(f==='note')x.note=t.value.slice(0,2000);else{const v=num(t.value);if(v==null)delete x[f];else x[f]=v}save(D);if(view==='today')refreshToday();return}
   if(t.dataset.set){const[id,i,j]=t.dataset.set.split('|'),x=day(D);x.wo=x.wo||{};x.wo.s=x.wo.s||sessOf(D)||nextInOrder(D);x.wo.sets=x.wo.sets||{};const a=x.wo.sets[id]=x.wo.sets[id]||[];const r=a[+i]=a[+i]||[null,null];r[+j]=num(t.value);for(let k=0;k<a.length;k++)if(!a[k])a[k]=[null,null];save(D)}
 });
-main.addEventListener('change',e=>{if(e.target.dataset.f&&view==='eat')pendingRender=true});
+main.addEventListener('change',e=>{const t=e.target;if(t.dataset.f&&view==='eat')pendingRender=true;
+  if(t.dataset.set){const[id,i,j]=t.dataset.set.split('|');if(j==='1'&&(num(t.value)||0)>0)setDone(id,+i,false)}});
+function findEx(id){for(const k of Object.keys(S)){const i=S[k].ex.findIndex(e=>e.id===id);if(i>=0)return{s:S[k],e:S[k].ex[i],idx:i}}return null}
+function setDone(id,i,toggle){
+  const x=day(D);x.wo=x.wo||{};x.wo.s=x.wo.s||sessOf(D)||nextInOrder(D);x.wo.ok=x.wo.ok||{};
+  const a=x.wo.ok[id]=x.wo.ok[id]||[];const was=!!a[i];if(was&&!toggle)return;
+  a[i]=toggle?!was:true;for(let k=0;k<a.length;k++)if(a[k]==null)a[k]=false;save(D);
+  const b=$('tk-'+id+'-'+i);if(b)b.classList.toggle('on',a[i]);
+  if(!a[i]){Kit.stop();return}
+  const f=findEx(id);if(!f)return;const{s,e,idx}=f,last=i+1>=e.s,nx=s.ex[idx+1],pv=s.ex[idx-1];
+  const rest=Kit.parseRest(e.rest);
+  if(!rest){Kit.unlock();return}
+  if(last&&!nx)return;
+  let next=last?'Next: '+(nx?nx.n:'finisher'):'Next: set '+(i+2)+' of '+e.n;
+  if(pv&&pv.ss&&!last)next='Next: '+pv.n+', set '+(i+2);
+  Kit.start(rest,'Rest after '+e.n+' · set '+(i+1),next);
+}
 main.addEventListener('focusout',()=>{if(pendingRender)setTimeout(()=>{const a=document.activeElement;if(!(a&&main.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)))render()},0)});
 main.addEventListener('submit',e=>{
   if(e.target.id!=='scanf')return;e.preventDefault();const fd=new FormData(e.target),d=String(fd.get('d')||'');if(!okDate(d))return;
@@ -544,6 +568,11 @@ document.addEventListener('click',e=>{
   else if(a==='opt'){const ms=x().meals=x().meals||{};const m=b.dataset.m;ms[m]={o:b.dataset.o,e:!!(ms[m]&&ms[m].e)};save(D);render()}
   else if(a==='eat'){const ms=x().meals=x().meals||{};const m=b.dataset.m;const c=ms[m];ms[m]={o:b.dataset.o,e:!(c&&c.e&&c.o===b.dataset.o)};save(D);render()}
   else if(a==='nv'){showNV=!showNV;render()}
+  else if(a==='setok'){setDone(b.dataset.e,+b.dataset.i,true)}
+  else if(a==='how'){const f=findEx(b.dataset.e);if(f)Kit.demo(f.e)}
+  else if(a==='addfood'){const n=$('fn').value.trim().slice(0,60),k=num($('fk').value),p=num($('fp').value);if(!n||k==null){$('fn').focus();return}const y=x();y.food=Array.isArray(y.food)?y.food:[];y.food.push({n,k:Math.max(0,Math.min(3000,k)),p:Math.max(0,Math.min(200,p||0))});save(D);render()}
+  else if(a==='delfood'){const y=x();if(Array.isArray(y.food)){y.food.splice(+b.dataset.i,1);save(D);render()}}
+  else if(a==='gt'){const v=Math.max(0,Math.min(6,(num(x().gt)||0)+(+b.dataset.v)));x().gt=v;save(D);render()}
   else if(a==='range'){range=b.dataset.r;render()}
   else if(a==='setup'){const k=b.dataset.k;META[k]=!META[k];saveMeta();render()}
   else if(a==='delscan'){const d=b.dataset.d;delete SCANS[d];if(mode==='db')store.doc('scans/'+d).delete().catch(()=>{});else localSave();render()}
@@ -559,6 +588,47 @@ document.addEventListener('click',e=>{
     localSave();msg.textContent='Loaded '+n+' entries.';render()}catch(err){msg.textContent='That text is not a valid backup. Copy it again in full.'}}
 });
 window.addEventListener('hashchange',route);
+
+/* ---------- Ask Claude ---------- */
+function aiApply(p,dry){
+  const ch=Array.isArray(p&&p.changes)?p.changes:(p&&p.date?[p]:[]);const out=[];
+  const NUMK={w:[30,250],steps:[0,60000],water:[0,8],sleep:[0,16],gt:[0,6],waist:[40,200]};
+  const BOOL=['clean','whey','pre','late','walk','bad','addon'];
+  for(const c of ch.slice(0,14)){
+    const d=String(c&&c.date||'');if(!okDate(d))continue;const parts=[],y=dry?null:day(d);
+    const st=c.set&&typeof c.set==='object'?c.set:{};
+    for(const k of Object.keys(st)){const v=st[k];
+      if(NUMK[k]){const n=num(v);if(n!=null&&n>=NUMK[k][0]&&n<=NUMK[k][1]){parts.push(({w:'weight '+n+' kg',steps:n+' steps',water:n+' L water',sleep:n+' h sleep',gt:n+' green tea',walk:n+' min walk',waist:'waist '+n+' cm',sys:'BP upper '+n,dia:'BP lower '+n})[k]||k+' '+n);if(y)y[k]=n}}
+      else if(BOOL.includes(k)&&typeof v==='boolean'){parts.push(k+(v?' ✓':' off'));if(y)y[k]=v}
+      else if(k==='note'&&typeof v==='string'&&v.trim()){parts.push('note added');if(y)y.note=((y.note?y.note+'\n':'')+v.trim()).slice(0,2000)}}
+    const ml=c.meals&&typeof c.meals==='object'?c.meals:{};
+    for(const sl of Object.keys(ml)){const m=ml[sl];if(!FD.R[sl]||!m||!FD.R[sl][m.o])continue;parts.push(FD.SLOTS.find(z=>z.id===sl).n+': '+FD.R[sl][m.o].n+(m.e?' (eaten)':''));if(y){y.meals=y.meals||{};y.meals[sl]={o:m.o,e:!!m.e}}}
+    for(const f of (Array.isArray(c.addFood)?c.addFood:[]).slice(0,10)){const n=String(f&&f.n||'').trim().slice(0,60),k=num(f&&f.k),pr=num(f&&f.p)||0;if(!n||k==null||k<0||k>3000)continue;parts.push(n+' '+Math.round(k)+' kcal, '+Math.round(pr)+' g protein');if(y){y.food=Array.isArray(y.food)?y.food:[];y.food.push({n,k:Math.round(k),p:Math.round(Math.max(0,Math.min(200,pr))*10)/10})}}
+    if(parts.length){out.push(fmtD(d,{day:'numeric',month:'short'})+': '+parts.join('; '));if(!dry)save(d)}
+  }
+  return out.length?out.join(' · '):'Nothing in it matched the app.';
+}
+function aiContext(){
+  const T=todayS(),lg={};
+  for(let i=-6;i<=0;i++){const d=addD(T,i),x=LOG[d];if(!x)continue;const t=totals(d),o={};
+    ['w','steps','water','sleep','gt'].forEach(k=>{if(num(x[k])!=null)o[k]=num(x[k])});if(x.clean)o.clean=true;if(x.whey)o.whey=true;
+    const me=Object.entries(x.meals||{}).filter(([k,v])=>FD.R[k]&&v&&v.e).map(([k,v])=>k+':'+v.o);if(me.length)o.eaten=me.join(',');
+    if(foods(d).length)o.other=foods(d).map(f=>f.n+' '+f.k+' kcal').join('; ');
+    if(x.wo&&x.wo.d)o.gym=S[x.wo.s]?S[x.wo.s].n:'done';o.kcal=Math.round(t.k);o.protein=Math.round(t.p);lg[d]=o}
+  const menu=FD.SLOTS.map(sl=>sl.id+' = '+sl.n+' ('+sl.t+'): '+avail(sl.id,T).map(L=>L+' '+FD.R[sl.id][L].n+' '+Math.round(FD.totalFor(FD.R[sl.id][L],WHO)[0])+' kcal').join('; ')).join('\n');
+  const sk=sessOf(T),pl=WEEK[pd(T).getDay()];
+  return `Today is ${T} (${fmtD(T,{weekday:'long'})}). Planned exercise: ${sk?S[sk].n+' gym session':pl==='BAD'?'badminton 2 h':'30-min walk'}.\nMenu options (his portions):\n${menu}\nLast 7 days (kcal and protein count only what was ticked):\n${JSON.stringify(lg)}`;
+}
+Kit.ai({app:'fit',keyName:'fit-ai-key',
+  intro:()=>{const p=weights(),w=p.length?f1(avg7(p,p[p.length-1].d)):f1(startW());return `You are the coach inside Rahul's fat-loss tracker app. Rahul: male, 165 cm, about ${w} kg, about 33% body fat, Bengaluru. Routine: wakes 7:45 am, gym 8:30 am (Mon, Tue, Thu, Fri; walk Wed; badminton Sun), breakfast 10:15 am, office 1:30–11 pm with two packed snacks and green tea, dinner about 11:15 pm. ${isMala(todayS())?'Strict vegetarian with no egg, meat, onion or garlic until 6 Jan 2027 (Ayyappa mala). ':'Eats eggs and chicken from 7 Jan 2027. '}Daily target about ${KCAL} kcal and ${PROT} g protein. His pregnant wife eats the same home-cooked dishes in smaller portions, so suggest dishes that suit both. Reply briefly, practically, with Indian foods and gram amounts.`},
+  schema:`When my message means the app log should change (food eaten, a swapped meal, weight, steps, water, sleep, green tea), end your reply with one JSON code block in exactly this shape, with only the fields that change:
+\`\`\`json
+{"app":"fit","changes":[{"date":"YYYY-MM-DD","set":{"w":82.1,"steps":7000,"water":2.5,"sleep":7,"gt":2,"whey":true,"clean":true,"note":"text"},"meals":{"bf":{"o":"A","e":true}},"addFood":[{"n":"2 samosa","k":520,"p":8}]}]}
+\`\`\`
+Meal slots: bf, s1, s2, dn; "o" is an option letter from the menu; "e": true means eaten. When I ate something off-plan instead, add it with addFood (your best estimate of kcal and protein) and do not mark that slot eaten. No code block when nothing should change.`,
+  context:aiContext,describe:p=>aiApply(p,true),apply:p=>{const r=aiApply(p,false);render();return 'Saved. '+r},
+  ideas:['I ate 2 samosas and a tea instead of snack 1','Weight 81.9, 7,400 steps, 2.5 L water, slept 6.5 h','Quick dinner idea for tonight with what we have: paneer, tomato, rice','Very hungry at the office: what should I change?'],
+  ph:'e.g. "Had a masala dosa for breakfast instead of the plan"'});
 
 /* ---------- start ---------- */
 mode='local';localLoad();route();
